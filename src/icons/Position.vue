@@ -1,0 +1,41 @@
+<template>
+  <svg
+    width="100%"
+    height="100%"
+    xmlns="http://www.w3.org/2000/svg"
+    fill="none"
+    viewBox="0 0 24 24"
+  >
+    <path
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      d="m3,19.5v-9.75c0-.41.34-.75.75-.75h4.5"
+    />
+    <path
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      d="m8.25,19.5V5.25c0-.41.34-.75.75-.75h6c.41,0,.75.34.75.75v14.25"
+    />
+    <path
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      d="m21,19.5v-6c0-.41-.34-.75-.75-.75h-4.5"
+    />
+    <line
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      x1="1.5"
+      y1="19.5"
+      x2="22.5"
+      y2="19.5"
+    />
+  </svg>
+</template>
