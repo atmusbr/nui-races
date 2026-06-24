@@ -16,7 +16,9 @@ const route = useRoute();
 const router = useRouter();
 const settings = useSettingsStore();
 
-const routeName = computed(() => (typeof route.name === "string" ? route.name : ""));
+const routeName = computed(() =>
+  typeof route.name === "string" ? route.name : "",
+);
 
 useNuiEvent("Open", (e) => {
   router.push({ name: "Home" });
@@ -69,7 +71,13 @@ useKeyboard("Escape", () => {
 
 onMounted(() => {
   registerTheme({
-    main: { rgb: true, fromTo: true, hover: true, grayscaleCheck: true, default: "#5865f2" },
+    main: {
+      rgb: true,
+      fromTo: true,
+      hover: true,
+      grayscaleCheck: true,
+      default: "#5865f2",
+    },
     mainText: { rgb: true, default: "#ffffff" },
     vehicles: { variable: "vehicles", default: {} },
   });
@@ -80,7 +88,9 @@ onMounted(() => {
   <div class="size-full flex items-center justify-center">
     <Transition name="zoom">
       <TabletLayout
-        v-if="settings.display && routeName !== 'Results' && routeName !== 'Racing'"
+        v-if="
+          settings.display && routeName !== 'Results' && routeName !== 'Racing'
+        "
       />
     </Transition>
     <Racing />

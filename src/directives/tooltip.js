@@ -22,7 +22,8 @@ const position = (target, tooltip) => {
   let left = t.left + t.width / 2 - p.width / 2;
   let top = t.top - p.height - 8;
   if (left < 2) left = 2;
-  if (left + p.width > window.innerWidth - 2) left = window.innerWidth - p.width - 2;
+  if (left + p.width > window.innerWidth - 2)
+    left = window.innerWidth - p.width - 2;
   if (top < 2) top = t.bottom + 2;
   tooltip.style.left = `${left}px`;
   tooltip.style.top = `${top}px`;
@@ -56,8 +57,12 @@ export default {
 
     const tooltip = createTooltip(opts.text);
     const onEnter = () => {
-      if (el._tooltipInstance?.timeoutId) clearTimeout(el._tooltipInstance.timeoutId);
-      el._tooltipInstance.timeoutId = window.setTimeout(() => show(el), opts.delay);
+      if (el._tooltipInstance?.timeoutId)
+        clearTimeout(el._tooltipInstance.timeoutId);
+      el._tooltipInstance.timeoutId = window.setTimeout(
+        () => show(el),
+        opts.delay,
+      );
     };
     const onLeave = () => hide(el);
 
@@ -70,14 +75,17 @@ export default {
         el.removeEventListener("mouseenter", onEnter);
         el.removeEventListener("mouseleave", onLeave);
         if (tooltip.parentNode) document.body.removeChild(tooltip);
-        if (el._tooltipInstance?.timeoutId) clearTimeout(el._tooltipInstance.timeoutId);
+        if (el._tooltipInstance?.timeoutId)
+          clearTimeout(el._tooltipInstance.timeoutId);
       },
     };
   },
   updated(el, binding) {
     if (!el._tooltipInstance) return;
     const opts =
-      typeof binding.value === "string" ? { text: binding.value } : { ...binding.value };
+      typeof binding.value === "string"
+        ? { text: binding.value }
+        : { ...binding.value };
     el._tooltipInstance.tooltip.textContent = opts.text;
   },
   unmounted(el) {

@@ -10,7 +10,9 @@ import Flag from "@icons/Flag.vue";
 
 const route = useRoute();
 const settings = useSettingsStore();
-const routeName = computed(() => (typeof route.name === "string" ? route.name : ""));
+const routeName = computed(() =>
+  typeof route.name === "string" ? route.name : "",
+);
 
 const visibleRunners = computed(() => {
   const runners = settings.racing.runners;
@@ -28,7 +30,9 @@ const visibleRunners = computed(() => {
     start = pos - 3;
     end = pos + 1;
   }
-  return runners.slice(start, end + 1).map((r, i) => ({ ...r, Position: start + i + 1 }));
+  return runners
+    .slice(start, end + 1)
+    .map((r, i) => ({ ...r, Position: start + i + 1 }));
 });
 
 // Fecha o overlay quando a contagem chega a 0 (mostra "GO!" por ~1s).
@@ -86,9 +90,13 @@ watch(
           class="relative z-10 flex flex-col items-stretch gap-4"
         >
           <div class="relative flex items-center gap-2 drop-shadow-light">
-            <p class="italic font-semibold text-6xl">{{ settings.racing.position }}</p>
+            <p class="italic font-semibold text-6xl">{{
+              settings.racing.position
+            }}</p>
             <p class="italic text-white/30 text-xl">/</p>
-            <p class="italic text-white/30 text-xl">{{ settings.racing.runners.length }}</p>
+            <p class="italic text-white/30 text-xl">{{
+              settings.racing.runners.length
+            }}</p>
           </div>
           <div class="relative flex flex-col items-stretch gap-2 max-w-96">
             <div
@@ -96,13 +104,17 @@ watch(
               :key="runner.Position"
               :class="[
                 'rounded-md py-4 pl-7 pr-5 flex items-center gap-3 relative font-semibold ml-3 bg-from/50',
-                runner.Position === settings.racing.position ? '' : 'opacity-50',
+                runner.Position === settings.racing.position
+                  ? ''
+                  : 'opacity-50',
               ]"
             >
               <div
                 :class="[
                   'absolute top-1/2 left-0 -translate-y-1/2 -translate-x-1/2 rounded-md size-6 flex items-center justify-center text-sm',
-                  theme.grayscale ? 'bg-white text-from' : 'bg-main text-mainText',
+                  theme.grayscale
+                    ? 'bg-white text-from'
+                    : 'bg-main text-mainText',
                 ]"
               >
                 {{ runner.Position }}
@@ -117,7 +129,10 @@ watch(
           v-if="settings.display && routeName === 'Racing'"
           class="relative z-10 flex flex-col items-stretch gap-2"
         >
-          <RacingStats :icon="Clock" :description="formatTime(settings.racing.stats.time)" />
+          <RacingStats
+            :icon="Clock"
+            :description="formatTime(settings.racing.stats.time)"
+          />
           <RacingStats
             :icon="Flag"
             :description="`${settings.racing.stats.checkpoint.Current}/${settings.racing.stats.checkpoint.Total}`"

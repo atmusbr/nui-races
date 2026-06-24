@@ -23,7 +23,12 @@ if (import.meta.env.DEV && isBrowser()) {
   const realFetch = window.fetch.bind(window);
 
   // --- Dados fake (mesmos shapes que o client manda) -----------------------
-  const ROUTE_IMAGES = ["Downtown.jpg", "MirrorPark.jpg", "Sunset.jpg", "Pier.jpg"];
+  const ROUTE_IMAGES = [
+    "Downtown.jpg",
+    "MirrorPark.jpg",
+    "Sunset.jpg",
+    "Pier.jpg",
+  ];
   const VEHICLES = {
     adder: { Name: "Adder" },
     zentorno: { Name: "Zentorno" },
@@ -63,7 +68,12 @@ if (import.meta.env.DEV && isBrowser()) {
     } catch (err) {
       console.warn("[mock] falha ao buscar theme.json, usando defaults", err);
     }
-    themeCache = { main: "#5865f2", mainText: "#ffffff", ...base, vehicles: VEHICLES };
+    themeCache = {
+      main: "#5865f2",
+      mainText: "#ffffff",
+      ...base,
+      vehicles: VEHICLES,
+    };
     return themeCache;
   };
 
@@ -77,14 +87,25 @@ if (import.meta.env.DEV && isBrowser()) {
     }),
     // Ranking.vue -> { routeKey: [{ Passport, Name, Points }] }
     RankingGlobal: () => ({
-      r1: makeRunners(8).map((r, i) => ({ Passport: 1000 + i, Name: r.Name, Points: i + 1 })),
-      r2: makeRunners(6).map((r, i) => ({ Passport: 1000 + i, Name: r.Name, Points: (i + 2) % 6 })),
+      r1: makeRunners(8).map((r, i) => ({
+        Passport: 1000 + i,
+        Name: r.Name,
+        Points: i + 1,
+      })),
+      r2: makeRunners(6).map((r, i) => ({
+        Passport: 1000 + i,
+        Name: r.Name,
+        Points: (i + 2) % 6,
+      })),
     }),
     // Market.vue -> { Platinums, Vehicles }
     Market: () => ({
       Platinums: 8500,
       Vehicles: Object.fromEntries(
-        MODELS.map((key, i) => [key, { Price: 1000 + i * 1500, Stock: i % 3 === 0 ? 0 : 3 + i }]),
+        MODELS.map((key, i) => [
+          key,
+          { Price: 1000 + i * 1500, Stock: i % 3 === 0 ? 0 : 3 + i },
+        ]),
       ),
     }),
     RentalVehicle: (body) => {
@@ -102,8 +123,10 @@ if (import.meta.env.DEV && isBrowser()) {
   };
 
   window.fetch = async (input, init) => {
-    const url = typeof input === "string" ? input : input?.url ?? "";
-    const match = /^https?:\/\/(?:races|vrp|mugshot|nui-fallback)\/(.+)$/.exec(url);
+    const url = typeof input === "string" ? input : (input?.url ?? "");
+    const match = /^https?:\/\/(?:races|vrp|mugshot|nui-fallback)\/(.+)$/.exec(
+      url,
+    );
     if (!match) return realFetch(input, init);
 
     const method = match[1];
@@ -142,7 +165,8 @@ if (import.meta.env.DEV && isBrowser()) {
   else document.addEventListener("DOMContentLoaded", applyAssets);
 
   // 4) Helpers para testar QUALQUER message pelo console (window.nui).
-  const send = (Action, Payload) => window.postMessage({ Action, Payload }, "*");
+  const send = (Action, Payload) =>
+    window.postMessage({ Action, Payload }, "*");
 
   window.nui = {
     send,
@@ -154,7 +178,8 @@ if (import.meta.env.DEV && isBrowser()) {
         MaxRanking: MAX_RANKING,
       }),
     close: () => send("Close"),
-    notify: (type, title, message) => send("Notify", { Type: type, Title: title, Message: message }),
+    notify: (type, title, message) =>
+      send("Notify", { Type: type, Title: title, Message: message }),
     startCountdown: (s = 3) => send("StartCountdown", s),
     stopCountdown: () => send("StopCountdown"),
     racing: () =>

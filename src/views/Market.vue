@@ -28,7 +28,9 @@ const list = computed(() =>
     })
     .filter(Boolean),
 );
-const selected = computed(() => list.value.find((v) => v.Key === selectedModel.value));
+const selected = computed(() =>
+  list.value.find((v) => v.Key === selectedModel.value),
+);
 
 const onImageError = (e) => {
   e.target.src = "./images/vehicle-unknown.png";
@@ -44,7 +46,11 @@ const confirm = () => {
   if (renting.value) return;
   if (!selected.value) return;
   if (platinums.value < selected.value.Price) {
-    notify({ type: "vermelho", title: "Erro", text: "Platinas insuficientes." });
+    notify({
+      type: "vermelho",
+      title: "Erro",
+      text: "Platinas insuficientes.",
+    });
     return;
   }
   renting.value = true;
@@ -119,12 +125,16 @@ onMounted(() => {
             loading="lazy"
             class="absolute top-0 right-0 w-full h-full object-cover object-center z-0 [mask-image:linear-gradient(to_left,rgb(0_0_0/0.5)0%,rgb(0_0_0/0.025)60%)]"
           />
-          <div class="relative z-10 flex-1 flex flex-col items-start gap-2 overflow-hidden">
+          <div
+            class="relative z-10 flex-1 flex flex-col items-start gap-2 overflow-hidden"
+          >
             <p class="text-xl font-semibold">{{ vehicle.Data.Name }}</p>
             <p
               class="bg-main/10 text-main border border-main/50 text-xs font-semibold rounded-md py-0.5 px-1.5 transition-colors"
             >
-              {{ format(vehicle.Price) }} platina{{ vehicle.Price != 1 ? "s" : "" }}
+              {{ format(vehicle.Price) }} platina{{
+                vehicle.Price != 1 ? "s" : ""
+              }}
             </p>
             <p
               class="bg-white/5 border border-white/5 text-white/50 text-xs font-semibold rounded-md py-0.5 px-1.5 transition-colors"
@@ -154,12 +164,22 @@ onMounted(() => {
     >
       <p v-if="selected" class="text-center text-white/50">
         Deseja alugar o veículo
-        <span :class="['font-semibold', theme.grayscale ? 'text-white' : 'text-main']">{{
-          selected.Data.Name
-        }}</span>
+        <span
+          :class="[
+            'font-semibold',
+            theme.grayscale ? 'text-white' : 'text-main',
+          ]"
+          >{{ selected.Data.Name }}</span
+        >
         pagando
-        <span :class="['font-semibold', theme.grayscale ? 'text-white' : 'text-main']"
-          >{{ format(selected.Price) }} platina{{ selected.Price != 1 ? "s" : "" }}</span
+        <span
+          :class="[
+            'font-semibold',
+            theme.grayscale ? 'text-white' : 'text-main',
+          ]"
+          >{{ format(selected.Price) }} platina{{
+            selected.Price != 1 ? "s" : ""
+          }}</span
         >?
       </p>
     </Dialog>

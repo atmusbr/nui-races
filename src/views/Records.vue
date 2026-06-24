@@ -18,7 +18,8 @@ const route = useRoute();
 const settings = useSettingsStore();
 
 const index = parseInt(
-  (Array.isArray(route.params.id) ? route.params.id[0] : route.params.id) || "0",
+  (Array.isArray(route.params.id) ? route.params.id[0] : route.params.id) ||
+    "0",
 );
 const loading = ref(true);
 const current = ref(null);
@@ -93,14 +94,20 @@ onMounted(() => {
                   'p-3 text-center w-[12%] min-w-[12%] truncate',
                   i < 3
                     ? 'flex items-center justify-center ' +
-                      (i === 0 ? 'text-gold' : i === 1 ? 'text-silver' : 'text-bronze')
+                      (i === 0
+                        ? 'text-gold'
+                        : i === 1
+                          ? 'text-silver'
+                          : 'text-bronze')
                     : '',
                 ]"
               >
                 <component :is="medal(i)" v-if="i < 3" class="size-6" />
                 <template v-else>{{ i + 1 }}</template>
               </div>
-              <div class="p-3 text-center flex-1 truncate">{{ runner.Name }}</div>
+              <div class="p-3 text-center flex-1 truncate">{{
+                runner.Name
+              }}</div>
               <div class="p-3 text-center w-[25%] min-w-[25%] truncate">
                 {{ vehicleName(runner.Vehicle) }}
               </div>
@@ -121,7 +128,9 @@ onMounted(() => {
             <div class="p-3 text-center w-[12%] min-w-[12%] truncate">
               {{ current.Position }}
             </div>
-            <div class="p-3 text-center flex-1 truncate">{{ current.Name }}</div>
+            <div class="p-3 text-center flex-1 truncate">{{
+              current.Name
+            }}</div>
             <div class="p-3 text-center w-[25%] min-w-[25%] truncate">
               {{ vehicleName(current.Vehicle) }}
             </div>

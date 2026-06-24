@@ -14,7 +14,9 @@ const settings = useSettingsStore();
 const level = computed(() =>
   Math.max(
     0,
-    settings.experience.Levels.findLastIndex((e) => settings.experience.Xp >= e),
+    settings.experience.Levels.findLastIndex(
+      (e) => settings.experience.Xp >= e,
+    ),
   ),
 );
 const nextXp = computed(
@@ -64,7 +66,10 @@ const run = (index) => {
                 stroke-width="3"
                 :stroke-dasharray="circumference"
                 :stroke-dashoffset="circumference * ((100 - progress) / 100)"
-                :class="['transition-all', theme.grayscale ? 'stroke-white' : 'stroke-main']"
+                :class="[
+                  'transition-all',
+                  theme.grayscale ? 'stroke-white' : 'stroke-main',
+                ]"
               />
             </svg>
             <p
@@ -82,7 +87,10 @@ const run = (index) => {
             </div>
             <div class="rounded h-1.5 w-full bg-white/5 overflow-hidden">
               <div
-                :class="['h-full rounded', theme.grayscale ? 'bg-white' : 'bg-main']"
+                :class="[
+                  'h-full rounded',
+                  theme.grayscale ? 'bg-white' : 'bg-main',
+                ]"
                 :style="{ width: progress + '%' }"
               ></div>
             </div>
@@ -107,8 +115,12 @@ const run = (index) => {
         <h1 class="relative mt-24 font-bold text-lg">{{ route.Name }}</h1>
         <div class="flex items-end justify-between">
           <div>
-            <p class="text-white/50 text-xs">{{ route.Coords.length }} checkpoints</p>
-            <p class="text-white/50 text-xs">{{ route.Positions.length }} corredores</p>
+            <p class="text-white/50 text-xs"
+              >{{ route.Coords.length }} checkpoints</p
+            >
+            <p class="text-white/50 text-xs"
+              >{{ route.Positions.length }} corredores</p
+            >
           </div>
           <button
             class="text-white/50 text-sm transition-colors hover:text-white p-1"

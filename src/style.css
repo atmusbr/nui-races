@@ -3,163 +3,163 @@
 @tailwind utilities;
 
 :root {
-    --main: 88 101 242;
-    --mainText: 255 255 255;
-    --mainHover: 70 80 193;
-    --from: 2 3 18;
-    --to: 3 5 31;
-    --gold: 237 184 27;
-    --silver: 204 204 204;
-    --bronze: 169 69 27;
-    font-size: 1rem;
+  --main: 88 101 242;
+  --mainText: 255 255 255;
+  --mainHover: 70 80 193;
+  --from: 2 3 18;
+  --to: 3 5 31;
+  --gold: 237 184 27;
+  --silver: 204 204 204;
+  --bronze: 169 69 27;
+  font-size: 1rem;
 }
 
 @media screen and (max-width: 800px), screen and (max-height: 600px) {
-    :root {
-        font-size: 0.3rem;
-    }
+  :root {
+    font-size: 0.3rem;
+  }
 }
 @media screen and (min-width: 800px) and (min-height: 600px) {
-    :root {
-        font-size: 0.425rem;
-    }
+  :root {
+    font-size: 0.425rem;
+  }
 }
 @media screen and (min-width: 1000px) and (min-height: 700px) {
-    :root {
-        font-size: 0.55rem;
-    }
+  :root {
+    font-size: 0.55rem;
+  }
 }
 @media screen and (min-width: 1100px) and (min-height: 700px) {
-    :root {
-        font-size: 0.6rem;
-    }
+  :root {
+    font-size: 0.6rem;
+  }
 }
 @media screen and (min-width: 1300px) and (min-height: 700px) {
-    :root {
-        font-size: 0.7rem;
-    }
+  :root {
+    font-size: 0.7rem;
+  }
 }
 @media screen and (min-width: 1400px) and (min-height: 700px) {
-    :root {
-        font-size: 0.75rem;
-    }
+  :root {
+    font-size: 0.75rem;
+  }
 }
 @media screen and (min-width: 1600px) and (min-height: 800px) {
-    :root {
-        font-size: 0.8rem;
-    }
+  :root {
+    font-size: 0.8rem;
+  }
 }
 @media screen and (min-width: 1750px) and (min-height: 900px) {
-    :root {
-        font-size: 0.9rem;
-    }
+  :root {
+    font-size: 0.9rem;
+  }
 }
 @media screen and (min-width: 1850px) and (min-height: 1000px) {
-    :root {
-        font-size: 1rem;
-    }
+  :root {
+    font-size: 1rem;
+  }
 }
 
 * {
-    letter-spacing: 0.025em;
-    outline: 2px solid transparent;
-    outline-offset: 2px;
-    user-select: none;
-    /* Rings internos por padrão (não estouram a borda dos containers). */
-    --tw-ring-inset: inset;
+  letter-spacing: 0.025em;
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+  user-select: none;
+  /* Rings internos por padrão (não estouram a borda dos containers). */
+  --tw-ring-inset: inset;
 }
 * img {
-    pointer-events: none;
+  pointer-events: none;
 }
 * input {
-    user-select: text;
+  user-select: text;
 }
 
 html,
 body,
 #app {
-    height: 100%;
-    width: 100%;
-    overflow: hidden;
+  height: 100%;
+  width: 100%;
+  overflow: hidden;
 }
 
 body {
-    font-weight: 300;
-    --tw-text-opacity: 1;
-    color: rgb(255 255 255 / var(--tw-text-opacity, 1));
+  font-weight: 300;
+  --tw-text-opacity: 1;
+  color: rgb(255 255 255 / var(--tw-text-opacity, 1));
 }
 
 .scrollbar-hide {
-    -ms-overflow-style: none;
-    scrollbar-width: none;
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }
 .scrollbar-hide::-webkit-scrollbar {
-    display: none;
+  display: none;
 }
 
 /* Fade global (troca de rota / overlays) */
 .fade-enter-active,
 .fade-leave-active {
-    transition-property: opacity;
-    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
-    transition-duration: 0.5s;
+  transition-property: opacity;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  transition-duration: 0.5s;
 }
 .fade-enter-from,
 .fade-leave-to {
-    opacity: 0;
+  opacity: 0;
 }
 
 /* Slide lateral (painéis da corrida) — entra/sai por inteiro */
 .fade-left-enter-active,
 .fade-left-leave-active {
-    transition-property: all;
-    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
-    transition-duration: 0.5s;
+  transition-property: all;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  transition-duration: 0.5s;
 }
 .fade-left-enter-from,
 .fade-left-leave-to {
-    @apply -translate-x-full;
-    opacity: 0;
+  @apply -translate-x-full;
+  opacity: 0;
 }
 .fade-right-enter-active,
 .fade-right-leave-active {
-    transition-property: all;
-    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
-    transition-duration: 0.5s;
+  transition-property: all;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  transition-duration: 0.5s;
 }
 .fade-right-enter-from,
 .fade-right-leave-to {
-    @apply translate-x-full;
-    opacity: 0;
+  @apply translate-x-full;
+  opacity: 0;
 }
 
 /* Zoom (tablet + modal) — usa as vars do Tailwind (scaleX/Y), preservando o
    translate de centralização do elemento. Easing com leve overshoot. */
 .zoom-enter-active,
 .zoom-leave-active {
-    transition-property: all;
-    transition-duration: 0.5s;
-    transition-timing-function: cubic-bezier(0.68, -0.55, 0.265, 1.55);
+  transition-property: all;
+  transition-duration: 0.5s;
+  transition-timing-function: cubic-bezier(0.68, -0.55, 0.265, 1.55);
 }
 .zoom-enter-from,
 .zoom-leave-to {
-    @apply scale-75;
-    opacity: 0;
+  @apply scale-75;
+  opacity: 0;
 }
 
 /* Máscaras de fade no scroll (listas roláveis) */
 .scroll-at-top {
-    mask-image: linear-gradient(to bottom, #000 calc(100% - 6rem), transparent);
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 6rem), transparent);
 }
 .scroll-at-middle {
-    mask-image: linear-gradient(
-        to bottom,
-        transparent 0,
-        #000 6rem,
-        #000 calc(100% - 6rem),
-        transparent
-    );
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0,
+    #000 6rem,
+    #000 calc(100% - 6rem),
+    transparent
+  );
 }
 .scroll-at-end {
-    mask-image: linear-gradient(to bottom, transparent 0, #000 6rem);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 6rem);
 }

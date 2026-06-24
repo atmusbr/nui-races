@@ -48,7 +48,8 @@ export default async function registerTheme(config) {
       if (typeof scriptValue === "string") value = scriptValue;
     }
 
-    if (value === undefined || value === null || value === "") value = conf.default;
+    if (value === undefined || value === null || value === "")
+      value = conf.default;
     if (conf.variable) themeState.value[conf.variable] = value;
     if (typeof value !== "string") continue;
 
@@ -62,7 +63,11 @@ export default async function registerTheme(config) {
         `${rgb.r} ${rgb.g} ${rgb.b}`,
       );
     if (conf.fromTo) {
-      const from = hslToRgb(hsl.h, hsl.s === 0 ? hsl.s : baseFrom.s, baseFrom.l);
+      const from = hslToRgb(
+        hsl.h,
+        hsl.s === 0 ? hsl.s : baseFrom.s,
+        baseFrom.l,
+      );
       const to = hslToRgb(hsl.h, hsl.s === 0 ? hsl.s : baseTo.s, baseTo.l);
       document.documentElement.style.setProperty(
         "--from",

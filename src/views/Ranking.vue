@@ -24,7 +24,8 @@ const ranking = computed(() => {
     const sorted = [...list].sort((a, b) => a.Points - b.Points);
     sorted.forEach((entry, idx) => {
       const key = String(entry.Passport);
-      if (!acc[key]) acc[key] = { Name: entry.Name, Passport: entry.Passport, Counts: {} };
+      if (!acc[key])
+        acc[key] = { Name: entry.Name, Passport: entry.Passport, Counts: {} };
       const pos = idx + 1;
       acc[key].Counts[pos] = (acc[key].Counts[pos] || 0) + 1;
       acc[key].Name = entry.Name;
@@ -52,7 +53,8 @@ const ranking = computed(() => {
   return result;
 });
 const myRank = computed(
-  () => ranking.value.find((e) => e.Passport === settings.player.Passport) ?? null,
+  () =>
+    ranking.value.find((e) => e.Passport === settings.player.Passport) ?? null,
 );
 
 onMounted(() => {
@@ -74,7 +76,10 @@ onMounted(() => {
     />
     <div class="flex-1 w-full flex flex-col overflow-hidden gap-4">
       <Loading v-if="loading" text="Buscando lista de corredores..." />
-      <Empty v-else-if="ranking.length === 0" text="Nenhum corredor correu ainda." />
+      <Empty
+        v-else-if="ranking.length === 0"
+        text="Nenhum corredor correu ainda."
+      />
       <template v-else>
         <div class="flex items-center w-full text-white/50">
           <div class="p-3 text-center w-[12%] min-w-[12%]">Posição</div>
@@ -98,7 +103,9 @@ onMounted(() => {
             <TrophyThird class="size-5 min-w-max text-bronze" />
           </div>
         </div>
-        <div class="flex-1 overflow-hidden overflow-y-auto scrollbar-hide space-y-2">
+        <div
+          class="flex-1 overflow-hidden overflow-y-auto scrollbar-hide space-y-2"
+        >
           <div
             v-for="rank in ranking.slice(0, 50)"
             :key="rank.Position"
@@ -127,7 +134,11 @@ onMounted(() => {
                   : '',
               ]"
             >
-              <component :is="medal(rank.Position)" v-if="rank.Position <= 3" class="size-6" />
+              <component
+                :is="medal(rank.Position)"
+                v-if="rank.Position <= 3"
+                class="size-6"
+              />
               <template v-else>{{ rank.Position }}</template>
             </div>
             <div class="p-3 text-center flex-1 truncate">{{ rank.Name }}</div>
@@ -146,10 +157,14 @@ onMounted(() => {
           v-if="myRank && myRank.Position > 50"
           :class="[
             'flex items-center rounded-md border text-center',
-            theme.grayscale ? 'bg-white/5 border-white/15' : 'bg-main/15 border-main/50',
+            theme.grayscale
+              ? 'bg-white/5 border-white/15'
+              : 'bg-main/15 border-main/50',
           ]"
         >
-          <div class="p-3 text-center w-[12%] min-w-[12%] truncate">{{ myRank.Position }}</div>
+          <div class="p-3 text-center w-[12%] min-w-[12%] truncate">{{
+            myRank.Position
+          }}</div>
           <div class="p-3 text-center flex-1 truncate">{{ myRank.Name }}</div>
           <div class="p-3 text-center w-[14%] min-w-[14%] truncate">
             {{ myRank.Positions[0] || 0 }}
