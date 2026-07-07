@@ -24,10 +24,10 @@ if (import.meta.env.DEV && isBrowser()) {
 
   // --- Dados fake (mesmos shapes que o client manda) -----------------------
   const ROUTE_IMAGES = [
-    "Downtown.jpg",
-    "MirrorPark.jpg",
-    "Sunset.jpg",
-    "Pier.jpg",
+    "Downtown.webp",
+    "MirrorPark.webp",
+    "Sunset.webp",
+    "Pier.webp",
   ];
   const VEHICLES = {
     adder: { Name: "Adder" },

@@ -33,7 +33,7 @@ const selected = computed(() =>
 );
 
 const onImageError = (e) => {
-  e.target.src = "./images/vehicle-unknown.png";
+  e.target.src = "./images/vehicle-unknown.webp";
 };
 const openDialog = (state, model) => {
   if (state) {
@@ -121,7 +121,7 @@ onMounted(() => {
             <p class="relative text-xl font-semibold">Alugar veículo</p>
           </div>
           <img
-            :src="'images/bg-vehicle.png'"
+            :src="'images/bg-vehicle.webp'"
             loading="lazy"
             class="absolute top-0 right-0 w-full h-full object-cover object-center z-0 [mask-image:linear-gradient(to_left,rgb(0_0_0/0.5)0%,rgb(0_0_0/0.025)60%)]"
           />
@@ -144,7 +144,7 @@ onMounted(() => {
           </div>
           <div class="relative z-10 h-32 aspect-video">
             <img
-              :src="`images/vehicles/${vehicle.Key}.png`"
+              :src="`images/vehicles/${vehicle.Key}.webp`"
               loading="lazy"
               class="size-full object-contain object-center"
               @error="onImageError"
