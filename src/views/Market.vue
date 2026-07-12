@@ -33,7 +33,7 @@ const selected = computed(() =>
 );
 
 const onImageError = (e) => {
-  e.target.src = "./images/vehicle-unknown.webp";
+  e.target.src = "./images/vehicle-unknown.png";
 };
 const openDialog = (state, model) => {
   if (state) {
@@ -81,8 +81,8 @@ onMounted(() => {
   <div>
     <PageTitle
       :icon="Bag"
-      title="Mercado Platina"
-      description="Transforme suas platinas em veículos incríveis! Veja os modelos disponíveis e faça sua troca."
+      title="Aluguel de veículos"
+      description="Transforme suas platinas em veículos incríveis! Veja os modelos disponíveis e alugue o que desejar."
     >
       <template #append>
         <div class="flex flex-col items-end text-right">
@@ -111,8 +111,8 @@ onMounted(() => {
         >
           <div
             v-if="vehicle.Stock > 0"
+            class="cursor-pointer absolute top-0 left-0 w-full h-full opacity-0 border rounded-md transition-opacity group-hover:opacity-100 z-20 text-sm flex items-center justify-center gap-3 text-center backdrop-blur-[0.25rem] before:content-[''] before:absolute before:top-0 before:left-0 before:w-full before:h-full before:rounded-md before:bg-from/60"
             :class="[
-              'cursor-pointer absolute top-0 left-0 w-full h-full opacity-0 border rounded-md transition-opacity group-hover:opacity-100 z-20 text-sm flex items-center justify-center gap-3 text-center backdrop-blur-[0.25rem] before:content-[\'\'] before:absolute before:top-0 before:left-0 before:w-full before:h-full before:rounded-md before:bg-from/60',
               theme.grayscale
                 ? 'border-white text-white bg-white/40'
                 : 'border-main text-mainText bg-main/60',
@@ -121,7 +121,7 @@ onMounted(() => {
             <p class="relative text-xl font-semibold">Alugar veículo</p>
           </div>
           <img
-            :src="'images/bg-vehicle.webp'"
+            :src="'images/bg-vehicle.png'"
             loading="lazy"
             class="absolute top-0 right-0 w-full h-full object-cover object-center z-0 [mask-image:linear-gradient(to_left,rgb(0_0_0/0.5)0%,rgb(0_0_0/0.025)60%)]"
           />
@@ -144,7 +144,7 @@ onMounted(() => {
           </div>
           <div class="relative z-10 h-32 aspect-video">
             <img
-              :src="`images/vehicles/${vehicle.Key}.webp`"
+              :src="`images/vehicles/${vehicle.Key}.png`"
               loading="lazy"
               class="size-full object-contain object-center"
               @error="onImageError"
@@ -155,7 +155,7 @@ onMounted(() => {
     </div>
     <Dialog
       :show="!!dialog && !!selected"
-      :icon="Car"
+      :icon="Bag"
       title="Alugar Veículo"
       confirm-text="Confirmar"
       :loading="renting"

@@ -6,14 +6,20 @@ import Racing from "@views/Racing.vue";
 import Results from "@views/Results.vue";
 import Ranking from "@views/Ranking.vue";
 import Market from "@views/Market.vue";
+import Routes from "@views/Routes.vue";
+import Crew from "@views/Crew.vue";
+import Profile from "@views/Profile.vue";
 
 const routes = [
   { path: "/", name: "Home", component: Home },
-  { path: "/Records/:id", name: "Records", component: Records },
+  { path: "/Routes/:mode", name: "Routes", component: Routes },
+  { path: "/Records/:mode/:id", name: "Records", component: Records },
   { path: "/Racing", name: "Racing", component: Racing },
   { path: "/Results", name: "Results", component: Results },
   { path: "/Ranking", name: "Ranking", component: Ranking },
   { path: "/Market", name: "Market", component: Market },
+  { path: "/Crew", name: "Crew", component: Crew },
+  { path: "/Profile", name: "Profile", component: Profile },
 ];
 
 const router = createRouter({

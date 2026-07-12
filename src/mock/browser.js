@@ -23,19 +23,11 @@ if (import.meta.env.DEV && isBrowser()) {
   const realFetch = window.fetch.bind(window);
 
   // --- Dados fake (mesmos shapes que o client manda) -----------------------
-  const ROUTE_IMAGES = [
-    "Downtown.webp",
-    "MirrorPark.webp",
-    "Sunset.webp",
-    "Pier.webp",
-  ];
+  const ROUTE_IMAGES = ["acceleratenorth.webp", "aerotrevor.webp", "avenue.webp", "deadzone.webp", "Dinosaur.webp", "ElRancho.webp", "Fabric.webp", "FarFarAway.webp"];
   const VEHICLES = {
-    adder: { Name: "Adder" },
-    zentorno: { Name: "Zentorno" },
-    t20: { Name: "T20" },
-    osiris: { Name: "Osiris" },
-    tyrus: { Name: "Tyrus" },
-    italigtb: { Name: "Itali GTB" },
+    gtr17: { Name: "Nissan GT-R" }, skyline: { Name: "Nissan Skyline" },
+    zupra: { Name: "Toyota Supra" }, lfz: { Name: "Lexus LF-Z" },
+    zlay_e36: { Name: "BMW E36" }, zlay_rx8zs: { Name: "Mazda RX-8" },
   };
   const MODELS = Object.keys(VEHICLES);
 
@@ -44,18 +36,40 @@ if (import.meta.env.DEV && isBrowser()) {
     Image: ROUTE_IMAGES[i % ROUTE_IMAGES.length],
     Coords: Array.from({ length: 8 + i }, (_, k) => k),
     Positions: Array.from({ length: 6 + i }, (_, k) => k),
+    Difficulty: Array.from({ length: (i % 5) + 1 }, (_, k) => k),
+    Time: 105000 + i * 8500,
   });
 
-  const ROUTES = Array.from({ length: 9 }, (_, i) => makeRoute(i));
-  const PLAYER = { Name: "Felipe Medeiros", Passport: 12345 };
+  const ROUTES = Array.from({ length: 12 }, (_, i) => makeRoute(i));
+  const MODES = {
+    training: { Name: "Treino", Description: "Treine livremente e melhore seus tempos.", Image: "training.jpg", Icon: "training.png", AgainstTime: true },
+    ranked: { Name: "Ranqueada", Description: "Compita por experiência e posição no ranking.", Image: "ranked.jpg", Icon: "ranked.png", AgainstTime: false },
+    clock: { Name: "Contra o tempo", Description: "Supere o melhor tempo de cada circuito.", Image: "clock.jpg", Icon: "clock.png", AgainstTime: true },
+  };
+  const RANKS = [
+    { Name: "Novato", Xp: 0 }, { Name: "Piloto", Xp: 1000 },
+    { Name: "Competidor", Xp: 2500 }, { Name: "Profissional", Xp: 5000 },
+    { Name: "Elite", Xp: 9000 },
+  ];
+  const PLAYER = { Name: "Felipe", Lastname: "Medeiros", Tag: "ATM", Passport: 12345, Points: 4200, Avatar: FAVICON_URL };
   const EXPERIENCE = { Xp: 4200, Levels: [0, 1000, 2500, 5000, 9000, 15000] };
   const MAX_RANKING = 10;
+  let CREW = {
+    Name: "Atmus Racing", Tag: "ATM", Leader: PLAYER.Passport,
+    Members: [{ ...PLAYER, Status: "Em corrida" }, { Name: "Ana", Lastname: "Silva", Avatar: FAVICON_URL, Passport: 2201, Points: 3100, Status: "Online" }, { Name: "Lucas", Lastname: "Costa", Avatar: FAVICON_URL, Passport: 2202, Points: 2750, Status: "Offline" }],
+  };
+  let PROFILE = { Victories: 17, TotalRaces: 48 };
 
   const makeRunners = (n) =>
     Array.from({ length: n }, (_, i) => ({
+      Passport: i === 7 ? PLAYER.Passport : 2000 + i,
       Name: `Corredor ${i + 1}`,
+      Tag: i % 3 === 0 ? "ATM" : "",
+      Avatar: FAVICON_URL,
+      Points: 9200 - i * 430,
       Vehicle: MODELS[i % MODELS.length],
       Time: 120 + i * 7,
+      BestTime: i === 4 ? 0 : 120 + i * 7,
     }));
 
   let themeCache = null;
@@ -80,23 +94,15 @@ if (import.meta.env.DEV && isBrowser()) {
   const callbacks = {
     Theme: () => getTheme(),
     Avatar: () => FAVICON_URL,
+    Config: () => ({ Modes: MODES, Routes: ROUTES, Ranks: RANKS, MaxRanking: MAX_RANKING, Crew: { MinLengthName: 3, MaxLengthName: 24 }, Profile: { MinLengthName: 0, MaxLengthName: 160 } }),
     // Records.vue -> { Current, Runners }
     Ranking: () => ({
-      Current: { Position: 14, Name: PLAYER.Name, Vehicle: "tyrus", Time: 210 },
+      Current: { ...PLAYER, Position: 14, Vehicle: "gtr17", Time: 210 },
       Runners: makeRunners(12),
     }),
-    // Ranking.vue -> { routeKey: [{ Passport, Name, Points }] }
     RankingGlobal: () => ({
-      r1: makeRunners(8).map((r, i) => ({
-        Passport: 1000 + i,
-        Name: r.Name,
-        Points: i + 1,
-      })),
-      r2: makeRunners(6).map((r, i) => ({
-        Passport: 1000 + i,
-        Name: r.Name,
-        Points: (i + 2) % 6,
-      })),
+      Runners: makeRunners(60),
+      Crews: [{ Tag: "ATM", Name: "Atmus Racing", Members: 3, Points: 12800 }, { Tag: "VEL", Name: "Velocity", Members: 5, Points: 10400 }],
     }),
     // Market.vue -> { Platinums, Vehicles }
     Market: () => ({
@@ -112,6 +118,13 @@ if (import.meta.env.DEV && isBrowser()) {
       console.log("[mock] RentalVehicle", body);
       return true;
     },
+    Crew: () => CREW,
+    CreateCrew: (body) => { CREW = { Name: body.Name, Tag: body.Tag, Leader: PLAYER.Passport, Members: [{ ...PLAYER, Status: "Online" }] }; return true; },
+    UpdateCrew: (body) => { CREW = { ...CREW, Name: body.Name || CREW.Name, Tag: body.Tag || CREW.Tag }; return CREW; },
+    InviteCrewMember: (body) => { console.log("[mock] InviteCrewMember", body); return true; },
+    RemoveCrewMember: (body) => { CREW.Members = CREW.Members.filter((member) => member.Passport !== body.Passport); return true; },
+    Profile: () => PROFILE,
+    UpdateProfile: (body) => { Object.assign(PLAYER, body); return true; },
     Run: (body) => {
       console.log("[mock] Run", body);
       return {};
@@ -172,7 +185,10 @@ if (import.meta.env.DEV && isBrowser()) {
     send,
     open: () =>
       send("Open", {
+        ...PLAYER,
+        Modes: MODES,
         Routes: ROUTES,
+        Ranks: RANKS,
         Player: PLAYER,
         Experience: EXPERIENCE,
         MaxRanking: MAX_RANKING,
@@ -189,6 +205,8 @@ if (import.meta.env.DEV && isBrowser()) {
         Stats: { Time: 185, Checkpoint: { Current: 5, Total: 10 } },
       }),
     results: () => send("Results", makeRunners(10)),
+    crew: () => callbacks.Crew(),
+    profile: () => callbacks.Profile(),
   };
 
   const seed = () => {
@@ -205,6 +223,7 @@ if (import.meta.env.DEV && isBrowser()) {
         "  nui.racing()                                 // tela de corrida",
         "  nui.startCountdown(3) / nui.stopCountdown()  // contagem regressiva",
         "  nui.results()                                // tela de resultados",
+        "  nui.crew() / nui.profile()                   // inspeciona dados mock",
         "  nui.send('MeuEvento', { ... })               // evento customizado",
       ].join("\n"),
       "font-weight:bold",

@@ -6,13 +6,16 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "dev:updated": "vite _updated",
     "build": "vite build",
     "preview": "vite preview"
   },
   "dependencies": {
     "@vueuse/core": "^11.3.0",
     "pinia": "^2.3.1",
-    "vue": "^3.5.38",
+    "maska": "^3.2.0",
+    "swiper": "^11.2.10",
+    "vue": "3.5.30",
     "vue-router": "^4.6.4"
   },
   "devDependencies": {

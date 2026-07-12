@@ -21,6 +21,7 @@ const index = parseInt(
   (Array.isArray(route.params.id) ? route.params.id[0] : route.params.id) ||
     "0",
 );
+const mode = (Array.isArray(route.params.mode) ? route.params.mode[0] : route.params.mode) || "0";
 const loading = ref(true);
 const current = ref(null);
 const runners = ref([]);
@@ -30,7 +31,7 @@ const medal = (i) => [TrophyFirst, TrophySecond, TrophyThird][i];
 
 onMounted(() => {
   loading.value = true;
-  fetchNui("Ranking", { Route: index + 1 })
+  fetchNui("Ranking", { Mode: mode, Route: index + 1 })
     .then((res) => {
       if (!res) return;
       const { Current, Runners } = res;
@@ -51,9 +52,9 @@ onMounted(() => {
     <PageTitle
       class="relative"
       :icon="Ranking"
-      :title="circuit?.Name || 'Ranking de Corrida'"
+      :title="circuit?.Name || 'Ranking de corrida'"
       description="Confira o recorde da corrida, com posições, pilotos e seus veículos."
-      back="Home"
+      back="Routes"
     />
     <div
       v-if="circuit"
@@ -67,10 +68,10 @@ onMounted(() => {
         />
         <template v-else>
           <div class="flex items-center w-full text-white/50">
-            <div class="p-3 text-center w-[12%] min-w-[12%]">Posição</div>
-            <div class="p-3 text-center flex-1">Nome</div>
-            <div class="p-3 text-center w-[25%] min-w-[25%]">Veículo</div>
-            <div class="p-3 text-center w-[20%] min-w-[20%]">Tempo</div>
+            <div class="py-2 px-3 text-center w-[12%] min-w-[12%]">Posição</div>
+            <div class="py-2 px-3 text-center flex-1">Nome</div>
+            <div class="py-2 px-3 text-center w-[25%] min-w-[25%]">Veículo</div>
+            <div class="py-2 px-3 text-center w-[20%] min-w-[20%]">Tempo</div>
           </div>
           <div
             class="flex-1 overflow-hidden overflow-y-auto scrollbar-hide space-y-2"
@@ -91,7 +92,7 @@ onMounted(() => {
             >
               <div
                 :class="[
-                  'p-3 text-center w-[12%] min-w-[12%] truncate',
+                  'py-2 px-3 text-center w-[12%] min-w-[12%] truncate',
                   i < 3
                     ? 'flex items-center justify-center ' +
                       (i === 0
@@ -105,13 +106,11 @@ onMounted(() => {
                 <component :is="medal(i)" v-if="i < 3" class="size-6" />
                 <template v-else>{{ i + 1 }}</template>
               </div>
-              <div class="p-3 text-center flex-1 truncate">{{
-                runner.Name
-              }}</div>
-              <div class="p-3 text-center w-[25%] min-w-[25%] truncate">
+              <div class="py-2 px-3 text-center flex-1 overflow-hidden flex items-center justify-center gap-2"><div class="size-8 min-w-8"><img :src="runner.Avatar" class="size-full rounded-full object-cover object-center" @error="$event.target.src='./images/user.svg'" /></div><span class="truncate">{{ runner.Tag ? `[${runner.Tag}] ` : '' }}{{ runner.Name }}</span></div>
+              <div class="py-2 px-3 text-center w-[25%] min-w-[25%] truncate">
                 {{ vehicleName(runner.Vehicle) }}
               </div>
-              <div class="p-3 text-center w-[20%] min-w-[20%] truncate">
+              <div class="py-2 px-3 text-center w-[20%] min-w-[20%] truncate">
                 {{ formatTime(runner.Time) }}
               </div>
             </div>
@@ -125,16 +124,14 @@ onMounted(() => {
                 : 'bg-main/15 border-main/50',
             ]"
           >
-            <div class="p-3 text-center w-[12%] min-w-[12%] truncate">
+            <div class="py-2 px-3 text-center w-[12%] min-w-[12%] truncate">
               {{ current.Position }}
             </div>
-            <div class="p-3 text-center flex-1 truncate">{{
-              current.Name
-            }}</div>
-            <div class="p-3 text-center w-[25%] min-w-[25%] truncate">
+            <div class="py-2 px-3 text-center flex-1 overflow-hidden flex items-center justify-center gap-2"><div class="size-8 min-w-8"><img :src="current.Avatar" class="size-full rounded-full object-cover object-center" @error="$event.target.src='./images/user.svg'" /></div><span class="truncate">{{ current.Tag ? `[${current.Tag}] ` : '' }}{{ current.Name }}</span></div>
+            <div class="py-2 px-3 text-center w-[25%] min-w-[25%] truncate">
               {{ vehicleName(current.Vehicle) }}
             </div>
-            <div class="p-3 text-center w-[20%] min-w-[20%] truncate">
+            <div class="py-2 px-3 text-center w-[20%] min-w-[20%] truncate">
               {{ formatTime(current.Time) }}
             </div>
           </div>

@@ -1,5 +1,5 @@
 <script setup>
-import { computed, onMounted } from "vue";
+import { computed, onMounted, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { useSettingsStore } from "@stores/settings";
 import { notify } from "@stores/notifications";
@@ -15,6 +15,7 @@ import Results from "@views/Results.vue";
 const route = useRoute();
 const router = useRouter();
 const settings = useSettingsStore();
+const loading = ref(true);
 
 const routeName = computed(() =>
   typeof route.name === "string" ? route.name : "",
@@ -22,15 +23,13 @@ const routeName = computed(() =>
 
 useNuiEvent("Open", (e) => {
   router.push({ name: "Home" });
-  settings.routes = e.Routes;
-  settings.player.Name = e.Player.Name;
-  settings.player.Passport = e.Player.Passport;
-  settings.experience = e.Experience;
-  settings.maxRanking = e.MaxRanking;
+  settings.player.Name = e.Name;
+  settings.player.Lastname = e.Lastname;
+  settings.player.Passport = e.Passport;
+  settings.player.Tag = e.Tag || "";
+  settings.player.Avatar = e.Avatar || "";
+  settings.player.Points = e.Points;
   settings.display = true;
-  fetchNui("Avatar", undefined, "mugshot").then((res) => {
-    if (res) settings.player.Avatar = res;
-  });
 });
 useNuiEvent("StartCountdown", (seconds) => {
   settings.countdown.display = true;
@@ -49,7 +48,7 @@ useNuiEvent("Racing", (e) => {
   router.push({ name: "Racing" });
   settings.racing.position = e.Position;
   settings.racing.runners = e.Runners;
-  settings.racing.stats.time = e.Stats.Time;
+  settings.racing.stats.time = e.Stats.Time / 1000;
   settings.racing.stats.checkpoint = e.Stats.Checkpoint;
   settings.display = true;
 });
@@ -66,10 +65,11 @@ useNuiEvent("Close", () => {
 });
 
 useKeyboard("Escape", () => {
-  if (settings.display) settings.close();
+  if (settings.display && !["Results", "Racing"].includes(routeName.value)) settings.close();
 });
 
 onMounted(() => {
+  loading.value = true;
   registerTheme({
     main: {
       rgb: true,
@@ -79,13 +79,25 @@ onMounted(() => {
       default: "#5865f2",
     },
     mainText: { rgb: true, default: "#ffffff" },
+    shadow: { variable: "shadow", default: true },
     vehicles: { variable: "vehicles", default: {} },
   });
+  fetchNui("Config").then((config) => {
+    if (!config) return;
+    settings.modes = config.Modes;
+    settings.routes = config.Routes;
+    settings.ranks = config.Ranks;
+    settings.maxRanking = config.MaxRanking;
+    settings.limits.crew.min = config.Crew.MinLengthName;
+    settings.limits.crew.max = config.Crew.MaxLengthName;
+    settings.limits.profile.min = config.Profile.MinLengthName;
+    settings.limits.profile.max = config.Profile.MaxLengthName;
+  }).finally(() => (loading.value = false));
 });
 </script>
 
 <template>
-  <div class="size-full flex items-center justify-center">
+  <div :class="['size-full flex items-center justify-center transition-opacity', { 'opacity-0 pointer-events-none': loading }]">
     <Transition name="zoom">
       <TabletLayout
         v-if="

@@ -5,4 +5,4 @@ import { ref } from "vue";
  * cor principal é acromática) e `vehicles` (mapa modelo → dados, vindo do Theme).
  * É um ref simples compartilhado entre componentes, diretivas e utils.
  */
-export const theme = ref({ grayscale: false, vehicles: {} });
+export const theme = ref({ grayscale: false, shadow: true, vehicles: {} });

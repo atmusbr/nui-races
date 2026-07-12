@@ -1,6 +1,7 @@
 /** @type {import('tailwindcss').Config} */
 export default {
   content: ["./index.html", "./src/**/*.{vue,js,ts,jsx,tsx}"],
+  blocklist: ["visible", "bg-neutral-300"],
   theme: {
     extend: {
       fontFamily: {
@@ -31,10 +32,12 @@ export default {
       backgroundImage: {
         default:
           "linear-gradient(to bottom right, rgb(var(--from) / var(--tw-bg-opacity, 0.9)), rgb(var(--to) / var(--tw-bg-opacity, 0.9)))",
+        "default-left":
+          "linear-gradient(to right, rgb(var(--from) / var(--tw-bg-opacity, 0.9)), rgb(var(--to) / 0) 60%)",
         "shadow-circle":
           "radial-gradient(circle, rgb(var(--main)), rgb(var(--main) / 0) 75%)",
         "shadow-circle-grayscale":
-          "radial-gradient(circle, #c8c8c8, hsla(0, 0%, 78%, 0) 75%)",
+          "radial-gradient(circle, #c8c8c8, #c8c8c800 75%)",
         sensors:
           "radial-gradient(farthest-corner at 20% 20%, #6074bf 0, transparent 40%), radial-gradient(farthest-corner at 80% 80%, #513785 0, #24555e 20%, transparent 50%)",
       },
@@ -43,21 +46,20 @@ export default {
         // cssnano — então escrevemos `.5`/`/.5` já na forma final do original
         // (e o espaço ao fim reproduz o quirk `;;` do bundle).
         tablet:
-          "inset 0 0 0 0.0625rem rgb(var(--from)),inset 0 0 0.0625rem 0.1875rem rgb(var(--main)/.5) ;",
+          "inset 0 0 0 0.0625rem rgb(var(--from)), inset 0 0 0.0625rem 0.1875rem rgb(var(--main) / .5)",
         "tablet-grayscale":
-          "inset 0 0 0 0.0625rem rgb(var(--from)),inset 0 0 0.0625rem 0.1875rem hsla(0,0%,100%,.5) ;",
+          "inset 0 0 0 0.0625rem rgb(var(--from)), inset 0 0 0.0625rem 0.1875rem rgb(255 255 255 / .5)",
         sensors:
-          "0 3.75rem hsla(0, 0%, 100%, 0.05), 0 4.875rem hsla(0, 0%, 100%, 0.05)",
-        sensors2: "0 0 0.0625rem 0.0625rem hsla(0, 0%, 100%, 0.05)",
-        btn: "2.75rem 0 rgba(0, 0, 0, 0.5)",
+          "0 3.75rem rgb(255 255 255 / 0.05), 0 4.875rem rgb(255 255 255 / 0.05)",
+        sensors2: "0 0 0.0625rem 0.0625rem rgb(255 255 255 / 0.05)",
+        btn: "2.75rem 0 rgb(0 0 0 / 0.5)",
       },
       dropShadow: {
-        light: "0.125rem 0.125rem 0.0625rem rgb(var(--from) / 0.5)",
+        light: "0.125rem 0.125rem 0.0625rem rgb(0 0 0 / 0.5)",
         trophy: "0 0 0.5rem var(--tw-shadow-color)",
-        // Glow do item de menu ativo (cor principal / branco no modo cinza).
-        menu: "0 0 0.5rem rgb(var(--main))",
-        white: "0 0 0.5rem rgba(255, 255, 255, 0.8)",
       },
+      borderWidth: { DEFAULT: "0.0625rem" },
+      ringWidth: { 1: "0.0625rem", 2: "0.125rem" },
       keyframes: {
         dash: {
           "0%": { strokeDasharray: "1, 200", strokeDashoffset: "0" },

@@ -7,7 +7,36 @@ import vue from "@vitejs/plugin-vue";
 const isFiveM = existsSync(fileURLToPath(new URL("../web", import.meta.url)));
 
 export default defineConfig({
-  plugins: [vue()],
+  plugins: [vue(), {
+    name: "match-updated-swiper-css",
+    enforce: "post",
+    generateBundle(_, bundle) {
+      const asset = Object.values(bundle).find((item) => item.type === "asset" && item.fileName === "style.css");
+      if (!asset) return;
+      let css = String(asset.source)
+        .replace(/@font-face\{font-family:swiper-icons;[^}]+\}/, "")
+        .replace(
+          ".swiper:not(.swiper-watch-progress) .swiper-lazy-preloader,.swiper-watch-progress .swiper-slide-visible .swiper-lazy-preloader",
+          ":is(.swiper:not(.swiper-watch-progress),.swiper-watch-progress .swiper-slide-visible) .swiper-lazy-preloader",
+        )
+        .replace(
+          "mask-image:linear-gradient(to bottom,#0000,#000 calc(0% + 6rem),#000 calc(100% - 6rem),#0000)",
+          "mask-image:linear-gradient(to bottom,#0000,#000 calc(0% + 6rem) calc(100% - 6rem),#0000)",
+        );
+      const horizontal = ".swiper-css-mode.swiper-horizontal>.swiper-wrapper>.swiper-slide:first-child{margin-inline-start:var(--swiper-slides-offset-before);scroll-margin-inline-start:var(--swiper-slides-offset-before)}.swiper-css-mode.swiper-horizontal>.swiper-wrapper>.swiper-slide:last-child{margin-inline-end:var(--swiper-slides-offset-after)}";
+      const vertical = ".swiper-css-mode.swiper-vertical>.swiper-wrapper>.swiper-slide:first-child{margin-block-start:var(--swiper-slides-offset-before);scroll-margin-block-start:var(--swiper-slides-offset-before)}.swiper-css-mode.swiper-vertical>.swiper-wrapper>.swiper-slide:last-child{margin-block-end:var(--swiper-slides-offset-after)}";
+      css = css.replace(horizontal, "").replace(vertical, "");
+      css = css.replace(
+        ".swiper-css-mode.swiper-horizontal>.swiper-wrapper{scroll-snap-type:x mandatory}",
+        ".swiper-css-mode.swiper-horizontal>.swiper-wrapper{scroll-snap-type:x mandatory}" + horizontal,
+      );
+      css = css.replace(
+        ".swiper-css-mode.swiper-vertical>.swiper-wrapper{scroll-snap-type:y mandatory}",
+        ".swiper-css-mode.swiper-vertical>.swiper-wrapper{scroll-snap-type:y mandatory}" + vertical,
+      );
+      asset.source = css;
+    },
+  }],
   base: "./",
   resolve: {
     extensions: [".mjs", ".js", ".mts", ".ts", ".jsx", ".tsx", ".json", ".vue"],
