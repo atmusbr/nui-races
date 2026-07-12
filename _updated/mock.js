@@ -5,14 +5,14 @@
   const realFetch = window.fetch.bind(window);
   window.GetParentResourceName ||= () => RESOURCE;
 
-  const player = { Passport: 12345, Name: "Felipe", Lastname: "Medeiros", Tag: "ATM", Avatar: "./images/user.svg", Points: 4200 };
+  const player = { Passport: 12345, Name: "Felipe", Lastname: "Medeiros", Tag: "ATM", Avatar: "", Points: 4200 };
   const ranks = [
     { Name: "Novato", Xp: 0 }, { Name: "Piloto", Xp: 1000 },
     { Name: "Competidor", Xp: 2500 }, { Name: "Profissional", Xp: 5000 },
     { Name: "Elite", Xp: 9000 },
   ];
   const modes = {
-    training: { Name: "Treino", Description: "Treine livremente e melhore seus tempos.", Image: "training.jpg", Icon: "training.png", AgainstTime: false },
+    training: { Name: "Treino", Description: "Treine livremente e melhore seus tempos.", Image: "training.jpg", Icon: "training.png", AgainstTime: true },
     ranked: { Name: "Ranqueada", Description: "Compita por experiência e posição no ranking.", Image: "ranked.jpg", Icon: "ranked.png", AgainstTime: false },
     clock: { Name: "Contra o tempo", Description: "Supere o melhor tempo de cada circuito.", Image: "clock.jpg", Icon: "clock.png", AgainstTime: true },
   };
@@ -25,23 +25,23 @@
     Positions: Array.from({ length: 8 }, (_, i) => i),
   }));
   const vehicles = { gtr17: { Name: "Nissan GT-R", Image: "gtr17.png" }, skyline: { Name: "Nissan Skyline", Image: "skyline.png" }, zupra: { Name: "Toyota Supra", Image: "zupra.png" }, lfz: { Name: "Lexus LF-Z", Image: "lfz.png" } };
-  const runners = (count = 12) => Array.from({ length: count }, (_, index) => ({ Passport: 2000 + index, Name: `Corredor ${index + 1}`, Lastname: "Mock", Vehicle: Object.keys(vehicles)[index % 4], Points: 9200 - index * 430, Time: 101000 + index * 5100, Position: index + 1 }));
-  let crew = { Name: "Atmus Racing", Tag: "ATM", Owner: player.Passport, Points: 12800, Members: [player, ...runners(3)] };
-  let profile = { ...player, Description: "Apaixonado por corridas e recordes.", Races: 48, Victories: 17, Podiums: 31, BestPosition: 1 };
+  const runners = (count = 12) => Array.from({ length: count }, (_, index) => ({ Passport: 2000 + index, Name: `Corredor ${index + 1}`, Lastname: "Mock", Tag: index % 3 === 0 ? "ATM" : "", Avatar: "./images/user.svg", Vehicle: Object.keys(vehicles)[index % 4], Points: 9200 - index * 430, Time: 101 + index * 5, BestTime: index === 4 ? 0 : 101 + index * 5, Position: index + 1, Status: index % 2 === 0 ? "Online" : "Offline" }));
+  let crew = false;
+  let profile = { Victories: 17, TotalRaces: 48 };
 
   const callbacks = {
     Theme: () => ({ main: "#5865f2", mainText: "#ffffff", shadow: true, vehicles }),
     Config: () => ({ Modes: modes, Routes: routes, Ranks: ranks, MaxRanking: 10, Crew: { MinLengthName: 3, MaxLengthName: 24 }, Profile: { MinLengthName: 0, MaxLengthName: 160 } }),
     Ranking: () => ({ Current: { ...player, Position: 4, Vehicle: "gtr17", Time: 123400 }, Runners: runners() }),
-    RankingGlobal: () => ({ Runners: runners(), Crews: [{ Position: 1, Name: crew.Name, Tag: crew.Tag, Members: crew.Members.length, Points: crew.Points }, { Position: 2, Name: "Velocity", Tag: "VEL", Members: 5, Points: 10400 }] }),
+    RankingGlobal: () => ({ Runners: runners(), Crews: [{ Position: 1, Name: "Atmus Racing", Tag: "ATM", Members: 3, Points: 12800 }, { Position: 2, Name: "Velocity", Tag: "VEL", Members: 5, Points: 10400 }] }),
     Market: () => ({ Platinums: 8500, Vehicles: Object.fromEntries(Object.keys(vehicles).map((model, i) => [model, { Price: 1500 + i * 1750, Stock: i + 2 }])) }),
     Crew: () => crew,
-    CreateCrew: body => (crew = { Name: body.Name, Tag: body.Tag, Owner: player.Passport, Points: 0, Members: [player] }),
-    UpdateCrew: body => (crew = { ...crew, ...body }),
+    CreateCrew: body => (crew = { Name: body.Name, Tag: body.Tag, Leader: player.Passport, Points: 0, Members: [{ ...player, Status: "Online" }] }, true),
+    UpdateCrew: body => crew ? (crew = { ...crew, ...body }, true) : false,
     InviteCrewMember: body => (console.log("[mock] InviteCrewMember", body), true),
-    RemoveCrewMember: body => (crew.Members = crew.Members.filter(member => member.Passport !== body.Passport), true),
+    RemoveCrewMember: body => crew ? (crew.Members = crew.Members.filter(member => member.Passport !== body.Passport), body.Passport === player.Passport && (crew = false), true) : false,
     Profile: () => profile,
-    UpdateProfile: body => (profile = { ...profile, ...body }),
+    UpdateProfile: body => (Object.assign(player, body), true),
     RentalVehicle: body => (console.log("[mock] RentalVehicle", body), true),
     Run: body => (console.log("[mock] Run", body), true),
     Close: () => true,
@@ -69,7 +69,7 @@
   };
 
   const applyScene = () => {
-    Object.assign(document.body.style, { backgroundImage: 'url("https://atmusbr.github.io/background-blur.jpg")', backgroundSize: "cover", backgroundPosition: "center", backgroundRepeat: "no-repeat" });
+    Object.assign(document.body.style, { backgroundImage: 'url("https://cdn.atmus.dev.br/background-blur.jpg")', backgroundSize: "cover", backgroundPosition: "center", backgroundRepeat: "no-repeat" });
   };
   document.body ? applyScene() : document.addEventListener("DOMContentLoaded", applyScene);
   setTimeout(() => { window.nui.open(); console.log("[mock] pronto: window.nui", window.nui); }, 100);

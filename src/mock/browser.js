@@ -10,7 +10,7 @@
 import isBrowser from "@utils/isBrowser";
 
 if (import.meta.env.DEV && isBrowser()) {
-  const THEME_URL = "https://cdn.atmus.dev.br/theme.json";
+  const THEME_URL = "https://cdn.atmus.dev.br/theme-creative.json";
   const BACKGROUND_URL = "https://cdn.atmus.dev.br/background-blur.jpg";
   const FAVICON_URL = "https://cdn.atmus.dev.br/favicon.png";
 
@@ -51,13 +51,10 @@ if (import.meta.env.DEV && isBrowser()) {
     { Name: "Competidor", Xp: 2500 }, { Name: "Profissional", Xp: 5000 },
     { Name: "Elite", Xp: 9000 },
   ];
-  const PLAYER = { Name: "Felipe", Lastname: "Medeiros", Tag: "ATM", Passport: 12345, Points: 4200, Avatar: FAVICON_URL };
+  const PLAYER = { Name: "Felipe", Lastname: "Medeiros", Tag: "ATM", Passport: 12345, Points: 4200, Avatar: "./images/user.svg" };
   const EXPERIENCE = { Xp: 4200, Levels: [0, 1000, 2500, 5000, 9000, 15000] };
   const MAX_RANKING = 10;
-  let CREW = {
-    Name: "Atmus Racing", Tag: "ATM", Leader: PLAYER.Passport,
-    Members: [{ ...PLAYER, Status: "Em corrida" }, { Name: "Ana", Lastname: "Silva", Avatar: FAVICON_URL, Passport: 2201, Points: 3100, Status: "Online" }, { Name: "Lucas", Lastname: "Costa", Avatar: FAVICON_URL, Passport: 2202, Points: 2750, Status: "Offline" }],
-  };
+  let CREW = false;
   let PROFILE = { Victories: 17, TotalRaces: 48 };
 
   const makeRunners = (n) =>
@@ -65,7 +62,7 @@ if (import.meta.env.DEV && isBrowser()) {
       Passport: i === 7 ? PLAYER.Passport : 2000 + i,
       Name: `Corredor ${i + 1}`,
       Tag: i % 3 === 0 ? "ATM" : "",
-      Avatar: FAVICON_URL,
+      Avatar: "",
       Points: 9200 - i * 430,
       Vehicle: MODELS[i % MODELS.length],
       Time: 120 + i * 7,
@@ -120,9 +117,9 @@ if (import.meta.env.DEV && isBrowser()) {
     },
     Crew: () => CREW,
     CreateCrew: (body) => { CREW = { Name: body.Name, Tag: body.Tag, Leader: PLAYER.Passport, Members: [{ ...PLAYER, Status: "Online" }] }; return true; },
-    UpdateCrew: (body) => { CREW = { ...CREW, Name: body.Name || CREW.Name, Tag: body.Tag || CREW.Tag }; return CREW; },
+    UpdateCrew: (body) => { if (!CREW) return false; CREW = { ...CREW, Name: body.Name || CREW.Name, Tag: body.Tag || CREW.Tag }; return true; },
     InviteCrewMember: (body) => { console.log("[mock] InviteCrewMember", body); return true; },
-    RemoveCrewMember: (body) => { CREW.Members = CREW.Members.filter((member) => member.Passport !== body.Passport); return true; },
+    RemoveCrewMember: (body) => { if (!CREW) return false; CREW.Members = CREW.Members.filter((member) => member.Passport !== body.Passport); if (body.Passport === PLAYER.Passport) CREW = false; return true; },
     Profile: () => PROFILE,
     UpdateProfile: (body) => { Object.assign(PLAYER, body); return true; },
     Run: (body) => {
@@ -201,8 +198,12 @@ if (import.meta.env.DEV && isBrowser()) {
     racing: () =>
       send("Racing", {
         Position: 3,
-        Runners: makeRunners(12).map((r) => ({ Name: r.Name })),
-        Stats: { Time: 185, Checkpoint: { Current: 5, Total: 10 } },
+        Runners: makeRunners(12),
+        Stats: {
+          Time: 185000,
+          Checkpoint: { Current: 5, Total: 10 },
+          Laps: { Current: 1, Total: 3 },
+        },
       }),
     results: () => send("Results", makeRunners(10)),
     crew: () => callbacks.Crew(),

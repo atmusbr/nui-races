@@ -9,7 +9,6 @@ import PageTitle from "@components/PageTitle.vue";
 import Loading from "@components/Loading.vue";
 import Empty from "@components/Empty.vue";
 import Dialog from "@components/Dialog.vue";
-import Bag from "@icons/Bag.vue";
 import Car from "@icons/Car.vue";
 
 useSettingsStore();
@@ -80,7 +79,7 @@ onMounted(() => {
 <template>
   <div>
     <PageTitle
-      :icon="Bag"
+      :icon="Car"
       title="Aluguel de veículos"
       description="Transforme suas platinas em veículos incríveis! Veja os modelos disponíveis e alugue o que desejar."
     >
@@ -155,7 +154,7 @@ onMounted(() => {
     </div>
     <Dialog
       :show="!!dialog && !!selected"
-      :icon="Bag"
+      :icon="Car"
       title="Alugar Veículo"
       confirm-text="Confirmar"
       :loading="renting"

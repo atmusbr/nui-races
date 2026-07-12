@@ -4,7 +4,7 @@ import { useRoute } from "vue-router";
 import { useSettingsStore } from "@stores/settings";
 import { theme } from "@utils/theme";
 import MenuLink from "@components/MenuLink.vue";
-import Car from "@icons/Car.vue";
+import Home from "@icons/Home.vue";
 import Ranking from "@icons/Ranking.vue";
 import Bag from "@icons/Car.vue";
 import Logout from "@icons/Logout.vue";
@@ -84,7 +84,7 @@ const overflowHidden = computed(() =>
             </div>
           </div>
           <div class="flex items-center gap-1">
-            <MenuLink :icon="Car" title="Página inicial" name="Home" />
+            <MenuLink :icon="Home" title="Página inicial" name="Home" />
             <MenuLink :icon="Ranking" title="Ranking geral" name="Ranking" />
             <MenuLink :icon="Bag" title="Aluguel de veículos" name="Market" />
             <MenuLink :icon="Controller" title="Grupo de corrida" name="Crew" />
