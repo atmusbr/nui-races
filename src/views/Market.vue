@@ -106,7 +106,7 @@ onMounted(() => {
             'relative w-full rounded-md bg-white/[0.025] border border-white/5 py-4 px-8 flex items-center gap-2 group',
             vehicle.Stock === 0 ? 'opacity-50' : '',
           ]"
-          @click="openDialog(true, vehicle.Key)"
+          @click="vehicle.Stock > 0 && openDialog(true, vehicle.Key)"
         >
           <div
             v-if="vehicle.Stock > 0"
@@ -120,7 +120,7 @@ onMounted(() => {
             <p class="relative text-xl font-semibold">Alugar veículo</p>
           </div>
           <img
-            :src="'images/bg-vehicle.png'"
+            :src="'images/bg-vehicle.webp'"
             loading="lazy"
             class="absolute top-0 right-0 w-full h-full object-cover object-center z-0 [mask-image:linear-gradient(to_left,rgb(0_0_0/0.5)0%,rgb(0_0_0/0.025)60%)]"
           />
@@ -131,9 +131,7 @@ onMounted(() => {
             <p
               class="bg-main/10 text-main border border-main/50 text-xs font-semibold rounded-md py-0.5 px-1.5 transition-colors"
             >
-              {{ format(vehicle.Price) }} platina{{
-                vehicle.Price != 1 ? "s" : ""
-              }}
+              {{ format(vehicle.Price) }} platina{{ vehicle.Price != 1 ? "s" : "" }}
             </p>
             <p
               class="bg-white/5 border border-white/5 text-white/50 text-xs font-semibold rounded-md py-0.5 px-1.5 transition-colors"
@@ -143,7 +141,7 @@ onMounted(() => {
           </div>
           <div class="relative z-10 h-32 aspect-video">
             <img
-              :src="`images/vehicles/${vehicle.Key}.png`"
+              :src="`images/vehicles/${vehicle.Key}.webp`"
               loading="lazy"
               class="size-full object-contain object-center"
               @error="onImageError"

@@ -1,13 +1,284 @@
 <script setup>
-import { ref, computed, onMounted } from "vue"; import { useSettingsStore } from "@stores/settings"; import { theme } from "@utils/theme"; import { notify } from "@stores/notifications"; import fetchNui from "@utils/fetchNui"; import PageTitle from "@components/PageTitle.vue"; import Loading from "@components/Loading.vue"; import Empty from "@components/Empty.vue"; import Dialog from "@components/Dialog.vue"; import Input from "@components/Input.vue"; import ButtonNew from "@components/ButtonNew.vue"; import Controller from "@icons/Controller.vue"; import Edit from "@icons/Edit.vue"; import Plus from "@icons/Plus.vue"; import Logout from "@icons/Logout.vue"; import Search from "@icons/Search.vue"; import Trash from "@icons/Trash.vue"; import Crown from "@icons/Crown.vue";
-const settings = useSettingsStore(), loading = ref(true), joined = ref(false), crewName = ref(""), crewTag = ref(""), search = ref(""), leader = ref(null), members = ref([]), editDialog = ref(false), inviteDialog = ref(false), removeDialog = ref(false), leaveDialog = ref(false), busy = ref(false), name = ref(""), tag = ref(""), passport = ref(""), selected = ref(null), focusRef = ref(null);
-const isLeader = computed(() => leader.value === settings.player.Passport), mode = computed(() => joined.value ? "edit" : "create"), selectedMember = computed(() => members.value.find(m => m.Passport === selected.value)), filtered = computed(() => search.value ? members.value.filter(m => m.Name.toLowerCase().includes(search.value.toLowerCase()) || m.Passport.toString().includes(search.value)) : members.value);
-function load() { loading.value = true; fetchNui("Crew").then(data => { if (!data) return; joined.value = true; crewTag.value = data.Tag; crewName.value = data.Name; leader.value = data.Leader; members.value = data.Members }).finally(() => loading.value = false) }
-function edit(state) { if (state) { busy.value = false; name.value = joined.value ? crewName.value : ""; tag.value = joined.value ? crewTag.value : ""; setTimeout(() => focusRef.value?.focus?.(), 100) } editDialog.value = state }
-function save() { if (busy.value || !name.value || !tag.value) return; if (mode.value === "edit" && name.value === crewName.value && tag.value === crewTag.value) return edit(false); if (name.value.length < settings.limits.crew.min || name.value.length > settings.limits.crew.max) return notify({ type: "vermelho", title: "Erro", text: `O nome deve estar entre ${settings.limits.crew.min} e ${settings.limits.crew.max} caracteres.` }); busy.value = true; fetchNui(mode.value === "create" ? "CreateCrew" : "UpdateCrew", { Tag: tag.value, Name: name.value }).then(ok => ok && load()).finally(() => edit(false)) }
-function invite(state) { if (state) { busy.value = false; passport.value = ""; setTimeout(() => focusRef.value?.focus?.(), 100) } inviteDialog.value = state } function confirmInvite() { if (busy.value || !passport.value) return; busy.value = true; fetchNui("InviteCrewMember", { Passport: parseInt(passport.value) }).finally(() => invite(false)) }
-function remove(state, id) { if (state) { busy.value = false; selected.value = id || null } removeDialog.value = state } function confirmRemove() { if (busy.value || !selected.value) return; busy.value = true; fetchNui("RemoveCrewMember", { Passport: selected.value }).then(ok => { if (ok) { if (settings.player.Passport === selected.value) { joined.value = false; leader.value = null; members.value = [] } else { const i = members.value.findIndex(m => m.Passport === selected.value); if (i > -1) members.value.splice(i, 1) } } }).finally(() => remove(false)) }
-function leave(state) { if (state) busy.value = false; leaveDialog.value = state } function confirmLeave() { if (busy.value) return; busy.value = true; fetchNui("RemoveCrewMember", { Passport: settings.player.Passport }).then(ok => { if (ok) { joined.value = false; leader.value = null; members.value = [] } }).finally(() => leave(false)) } const avatarError = e => e.target.src = "./images/user.svg";
+import { computed, onMounted, ref } from "vue";
+
+import { useSettingsStore } from "@stores/settings";
+import { notify } from "@stores/notifications";
+
+import fetchNui from "@utils/fetchNui";
+import { theme } from "@utils/theme";
+
+import PageTitle from "@components/PageTitle.vue";
+import Loading from "@components/Loading.vue";
+import Empty from "@components/Empty.vue";
+import Dialog from "@components/Dialog.vue";
+import Input from "@components/Input.vue";
+import ButtonNew from "@components/ButtonNew.vue";
+
+import Controller from "@icons/Controller.vue";
+import Edit from "@icons/Edit.vue";
+import Plus from "@icons/Plus.vue";
+import Logout from "@icons/Logout.vue";
+import Search from "@icons/Search.vue";
+import Trash from "@icons/Trash.vue";
+import Crown from "@icons/Crown.vue";
+
+const settings = useSettingsStore();
+
+const loading = ref(true);
+const joined = ref(false);
+
+const crewName = ref("");
+const crewTag = ref("");
+
+const search = ref("");
+
+const leader = ref(null);
+const members = ref([]);
+
+const editDialog = ref(false);
+const inviteDialog = ref(false);
+const removeDialog = ref(false);
+const leaveDialog = ref(false);
+
+const busy = ref(false);
+
+const name = ref("");
+const tag = ref("");
+const passport = ref("");
+
+const selected = ref(null);
+const focusRef = ref(null);
+
+const isLeader = computed(() => {
+	return leader.value === settings.player.Passport;
+});
+
+const mode = computed(() => {
+	return joined.value ? "edit" : "create";
+});
+
+const selectedMember = computed(() => {
+	return members.value.find(
+		(member) => member.Passport === selected.value
+	);
+});
+
+const filtered = computed(() => {
+	if (!search.value) {
+		return members.value;
+	}
+
+	const query = search.value.toLowerCase();
+
+	return members.value.filter((member) => {
+		return (
+			member.Name.toLowerCase().includes(query) ||
+			member.Passport.toString().includes(search.value)
+		);
+	});
+});
+
+function load() {
+	loading.value = true;
+
+	fetchNui("Crew")
+		.then((data) => {
+			if (!data) {
+				joined.value = false;
+				crewName.value = "";
+				crewTag.value = "";
+				leader.value = null;
+				members.value = [];
+				settings.player.Tag = "";
+				return;
+			}
+
+			joined.value = true;
+			crewName.value = data.Name;
+			crewTag.value = data.Tag;
+			leader.value = data.Leader;
+			members.value = data.Members;
+			settings.player.Tag = data.Tag || "";
+		})
+		.finally(() => {
+			loading.value = false;
+		});
+}
+
+function edit(state) {
+	if (state) {
+		busy.value = false;
+		name.value = joined.value ? crewName.value : "";
+		tag.value = joined.value ? crewTag.value : "";
+
+		setTimeout(() => {
+			focusRef.value?.focus?.();
+		}, 100);
+	}
+
+	editDialog.value = state;
+}
+
+function save() {
+	if (busy.value) {
+		return;
+	}
+
+	const normalizedName = name.value.trim();
+	const normalizedTag = tag.value.trim();
+
+	if (
+		!normalizedName ||
+		normalizedName.length < settings.limits.crew.min ||
+		normalizedName.length > settings.limits.crew.max
+	) {
+		return notify({
+			type: "vermelho",
+			title: "Erro",
+			text: `O nome deve estar entre ${settings.limits.crew.min} e ${settings.limits.crew.max} caracteres.`,
+		});
+	}
+
+	if (!normalizedTag) {
+		return notify({
+			type: "vermelho",
+			title: "Erro",
+			text: "Informe uma tag válida.",
+		});
+	}
+
+	if (
+		mode.value === "edit" &&
+		normalizedName === crewName.value &&
+		normalizedTag === crewTag.value
+	) {
+		return edit(false);
+	}
+
+	busy.value = true;
+
+	fetchNui(
+		mode.value === "create" ? "CreateCrew" : "UpdateCrew",
+		{
+			Name: normalizedName,
+			Tag: normalizedTag,
+		}
+	)
+		.then((ok) => {
+			if (ok) {
+				load();
+			}
+		})
+		.finally(() => {
+			edit(false);
+		});
+}
+
+function invite(state) {
+	if (state) {
+		busy.value = false;
+		passport.value = "";
+
+		setTimeout(() => {
+			focusRef.value?.focus?.();
+		}, 100);
+	}
+
+	inviteDialog.value = state;
+}
+
+function confirmInvite() {
+	if (busy.value || !passport.value) {
+		return;
+	}
+
+	busy.value = true;
+
+	fetchNui("InviteCrewMember", {
+		Passport: parseInt(passport.value),
+	}).finally(() => {
+		invite(false);
+	});
+}
+
+function remove(state, passportId) {
+	if (state) {
+		busy.value = false;
+		selected.value = passportId ?? null;
+	}
+
+	removeDialog.value = state;
+}
+
+function confirmRemove() {
+	if (busy.value || !selected.value) {
+		return;
+	}
+
+	busy.value = true;
+
+	fetchNui("RemoveCrewMember", {
+		Passport: selected.value,
+	})
+		.then((ok) => {
+			if (!ok) return;
+
+			if (settings.player.Passport === selected.value) {
+				joined.value = false;
+				leader.value = null;
+				members.value = [];
+				settings.player.Tag = "";
+				return;
+			}
+
+			const index = members.value.findIndex(
+				(member) => member.Passport === selected.value
+			);
+
+			if (index > -1) {
+				members.value.splice(index, 1);
+			}
+		})
+		.finally(() => {
+			remove(false);
+		});
+}
+
+function leave(state) {
+	if (state) {
+		busy.value = false;
+	}
+
+	leaveDialog.value = state;
+}
+
+function confirmLeave() {
+	if (busy.value) {
+		return;
+	}
+
+	busy.value = true;
+
+	fetchNui("RemoveCrewMember", {
+		Passport: settings.player.Passport,
+	})
+		.then((ok) => {
+			if (!ok) return;
+
+			joined.value = false;
+			leader.value = null;
+			members.value = [];
+			settings.player.Tag = "";
+		})
+		.finally(() => {
+			leave(false);
+		});
+}
+
+const avatarError = (event) => {
+	event.target.src = "./images/user.svg";
+};
+
 onMounted(load);
 </script>
 <template>

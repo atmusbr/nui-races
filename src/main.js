@@ -2,6 +2,7 @@ import { createApp } from "vue";
 import { createPinia } from "pinia";
 import App from "./App.vue";
 import router from "@router";
+import tooltip from "@directives/tooltip";
 import isBrowser from "@utils/isBrowser";
 import "./style.css";
 
@@ -13,7 +14,11 @@ async function bootstrap() {
     await import("./mock/browser");
   }
 
-  createApp(App).use(createPinia()).use(router).mount("#app");
+  createApp(App)
+    .use(createPinia())
+    .use(router)
+    .directive("tooltip", tooltip)
+    .mount("#app");
 }
 
 bootstrap();

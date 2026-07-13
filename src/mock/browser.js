@@ -51,7 +51,7 @@ if (import.meta.env.DEV && isBrowser()) {
     { Name: "Competidor", Xp: 2500 }, { Name: "Profissional", Xp: 5000 },
     { Name: "Elite", Xp: 9000 },
   ];
-  const PLAYER = { Name: "Felipe", Lastname: "Medeiros", Tag: "ATM", Passport: 12345, Points: 4200, Avatar: "./images/user.svg" };
+  const PLAYER = { Name: "Felipe", Lastname: "Medeiros", Tag: "ATM", Passport: 12345, Points: 4200, Avatar: "" };
   const EXPERIENCE = { Xp: 4200, Levels: [0, 1000, 2500, 5000, 9000, 15000] };
   const MAX_RANKING = 10;
   let CREW = false;
@@ -91,7 +91,7 @@ if (import.meta.env.DEV && isBrowser()) {
   const callbacks = {
     Theme: () => getTheme(),
     Avatar: () => FAVICON_URL,
-    Config: () => ({ Modes: MODES, Routes: ROUTES, Ranks: RANKS, MaxRanking: MAX_RANKING, Crew: { MinLengthName: 3, MaxLengthName: 24 }, Profile: { MinLengthName: 0, MaxLengthName: 160 } }),
+    Config: () => ({ Modes: MODES, Routes: ROUTES, Ranks: RANKS, MaxRanking: MAX_RANKING, Crew: { MinLengthName: 3, MaxLengthName: 15 }, Profile: { MinLengthName: 3, MaxLengthName: 15 } }),
     // Records.vue -> { Current, Runners }
     Ranking: () => ({
       Current: { ...PLAYER, Position: 14, Vehicle: "gtr17", Time: 210 },
