@@ -147,6 +147,17 @@ body {
   opacity: 0;
 }
 
+.dropdown-enter-active,
+.dropdown-leave-active {
+  @apply transition-all duration-150;
+}
+
+.dropdown-enter-from,
+.dropdown-leave-to {
+  @apply translate-y-2;
+  opacity: 0;
+}
+
 /* Máscaras de fade no scroll (listas roláveis) */
 .top-center-move,
 .top-center-enter-active,

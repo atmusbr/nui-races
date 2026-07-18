@@ -1,19 +1,25 @@
 <script setup>
-import { onMounted, ref } from "vue";
+import { computed, onMounted, ref } from "vue";
 
 import { useSettingsStore } from "@stores/settings";
 import { notify } from "@stores/notifications";
 
 import fetchNui from "@utils/fetchNui";
+import useColors, { applyColor } from "@utils/useColors";
 
-import PageTitle from "@components/PageTitle.vue";
-import Experience from "@components/Experience.vue";
+import Card from "@components/Card.vue";
+import ColorPicker from "@components/ColorPicker/index.vue";
 import Dialog from "@components/Dialog.vue";
+import Dropdown from "@components/Dropdown.vue";
+import Experience from "@components/Experience.vue";
 import Input from "@components/Input.vue";
+import PageTitle from "@components/PageTitle.vue";
 import ProfileStatistics from "@components/ProfileStatistics.vue";
 
-import User from "@icons/User.vue";
 import Edit from "@icons/Edit.vue";
+import Flag from "@icons/Flag.vue";
+import Trophy from "@icons/Trophy.vue";
+import User from "@icons/User.vue";
 
 const settings = useSettingsStore();
 
@@ -29,9 +35,32 @@ const input = ref(null);
 const dialog = ref(false);
 const saving = ref(false);
 
+const color = ref(localStorage.getItem("races-color") || "#5865f2");
+const colorRgb = computed(() => {
+	const rgb = useColors.hexToRgb(color.value);
+	return rgb ? [rgb.r, rgb.g, rgb.b] : [88, 101, 242];
+});
+
 const avatarError = (event) => {
 	event.target.src = "./images/user.svg";
 };
+
+function saveColor(rgb) {
+	const toHex = (value) =>
+		Math.max(0, Math.min(255, Math.round(value)))
+			.toString(16)
+			.padStart(2, "0");
+	const nextColor = `#${toHex(rgb[0])}${toHex(rgb[1])}${toHex(rgb[2])}`;
+
+	color.value = nextColor;
+	localStorage.setItem("races-color", nextColor);
+	applyColor("main", nextColor, {
+		rgb: true,
+		fromTo: true,
+		hover: true,
+		grayscaleCheck: true,
+	});
+}
 
 function open(state) {
 	if (state) {
@@ -106,21 +135,23 @@ async function save() {
 			settings.player.Lastname = normalizedLastname;
 			settings.player.Avatar = normalizedAvatar;
 		})
-		.finally(() => {
-			open(false);
-		});
+		.finally(() => open(false));
 }
 
 onMounted(() => {
 	fetchNui("Profile").then((data) => {
 		if (
-			data &&
-			typeof data.Victories === "number" &&
-			typeof data.TotalRaces === "number"
+			!data ||
+			!("Victories" in data) ||
+			typeof data.Victories !== "number" ||
+			!("TotalRaces" in data) ||
+			typeof data.TotalRaces !== "number"
 		) {
-			victories.value = data.Victories;
-			totalRaces.value = data.TotalRaces;
+			return;
 		}
+
+		victories.value = data.Victories;
+		totalRaces.value = data.TotalRaces;
 	});
 });
 </script>
@@ -133,51 +164,76 @@ onMounted(() => {
 			description="Seu centro de estatísticas e conquistas. Acompanhe seu progresso, recordes pessoais, vitórias e desempenho nas corridas."
 		/>
 
-		<div class="flex-1 flex flex-col w-full gap-4 overflow-hidden">
-			<div
-				class="flex items-center gap-5 w-full p-4 overflow-hidden rounded-md bg-white/[0.025] ring-1 ring-white/5"
-			>
-				<div class="relative overflow-hidden rounded-full size-16 min-w-16">
-					<img
-						:src="settings.player.Avatar"
-						class="object-cover object-center size-full"
-						@error="avatarError"
-					/>
-				</div>
+		<div class="flex flex-col flex-1 w-full gap-4 overflow-hidden">
+			<div class="flex items-stretch gap-4">
+				<Card class="flex items-center flex-1 w-full gap-5 p-4 overflow-hidden">
+					<div class="relative overflow-hidden rounded-full size-16 min-w-16">
+						<img
+							:src="settings.player.Avatar"
+							class="object-cover object-center size-full"
+							@error="avatarError"
+						/>
+					</div>
 
-				<div class="flex-1 overflow-hidden">
+					<div class="flex-1 overflow-hidden">
+						<p class="text-xs text-white/50">
+							Meu nome de corredor
+						</p>
+
+						<p class="text-xl font-semibold truncate">
+							{{ settings.player.Name }}
+							{{ settings.player.Lastname }}
+						</p>
+					</div>
+
+					<button
+						v-tooltip="'Editar'"
+						class="flex items-center justify-center transition-colors rounded-md size-8 min-w-8 bg-white/15 hover:bg-white/30"
+						@click="open(true)"
+					>
+						<Edit class="size-4" />
+					</button>
+				</Card>
+
+				<Card class="flex flex-col gap-2 p-4">
 					<p class="text-xs text-white/50">
-						Meu nome de corredor
+						Cor do tablet
 					</p>
 
-					<p class="text-xl font-semibold truncate">
-						{{ settings.player.Name }}
-						{{ settings.player.Lastname }}
-					</p>
-				</div>
+					<Dropdown class="flex-1 w-full">
+						<template #trigger>
+							<button
+								class="rounded-md size-full bg-white/5 ring-1 ring-white/20"
+								:style="{ backgroundColor: color }"
+							/>
+						</template>
 
-				<button
-					v-tooltip="'Editar'"
-					class="flex items-center justify-center transition-colors rounded-md size-8 min-w-8 bg-white/15 hover:bg-white/30"
-					@click="open(true)"
-				>
-					<Edit class="size-4" />
-				</button>
+						<template #content>
+							<div
+								class="bg-default ring-1 ring-white/20 rounded-md p-2 flex flex-col gap-1 w-[280px] shadow-xl mt-1"
+							>
+								<ColorPicker :color="colorRgb" @save="saveColor" />
+							</div>
+						</template>
+					</Dropdown>
+				</Card>
 			</div>
 
-			<div class="p-4 rounded-md bg-white/[0.025] ring-1 ring-white/5">
+			<Card class="p-4">
 				<Experience />
-			</div>
+			</Card>
 
-			<div class="flex-1 grid grid-cols-2 gap-4">
+			<div class="grid flex-1 grid-cols-2 gap-4">
 				<ProfileStatistics
 					image="victory"
+					:icon="Trophy"
 					title="Vitórias"
 					:value="victories"
 				/>
 
 				<ProfileStatistics
 					image="race"
+					:icon="Flag"
 					title="Total de Corridas"
 					:value="totalRaces"
 				/>
@@ -199,6 +255,8 @@ onMounted(() => {
 					v-model="name"
 					label="Nome"
 					placeholder="Digite o nome de corredor"
+					maska="A"
+					maska-tokens="A:[A-Za-z]:multiple"
 					:disabled="saving"
 					:max="settings.limits.profile.max"
 				/>
@@ -207,6 +265,8 @@ onMounted(() => {
 					v-model="lastname"
 					label="Sobrenome"
 					placeholder="Digite o sobrenome de corredor"
+					maska="A"
+					maska-tokens="A:[A-Za-z]:multiple"
 					:disabled="saving"
 					:max="settings.limits.profile.max"
 				/>

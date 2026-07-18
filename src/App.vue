@@ -68,6 +68,7 @@ useNuiEvent("Racing", (data) => {
 	settings.racing.runners = data.Runners;
 	settings.racing.stats.time = data.Stats.Time / 1000;
 	settings.racing.stats.checkpoint = data.Stats.Checkpoint;
+	settings.racing.stats.laps = data.Stats.Laps;
 
 	settings.display = true;
 });
@@ -143,8 +144,7 @@ onMounted(() => {
 
 			settings.limits.profile.min = config.Profile.MinLengthName;
 			settings.limits.profile.max = config.Profile.MaxLengthName;
-		})
-		.finally(() => {
+
 			loading.value = false;
 		});
 });

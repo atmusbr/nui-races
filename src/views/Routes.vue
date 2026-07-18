@@ -70,7 +70,7 @@ onMounted(() => {
 				<div class="absolute top-0 left-0 w-full h-5/6">
 					<img
 						:src="`images/routes/${item.Image}`"
-						class="object-cover object-center w-full h-full [mask-image:linear-gradient(to_bottom,rgb(0_0_0/0.2)_0%,rgb(0_0_0/0.9)_50%,rgb(0_0_0/0)_100%)]"
+						class="object-cover object-center w-full h-full [mask-image:linear-gradient(to_bottom,rgb(0_0_0/0.2)0%,rgb(0_0_0/0.9)50%,rgb(0_0_0/0)100%)]"
 					/>
 				</div>
 

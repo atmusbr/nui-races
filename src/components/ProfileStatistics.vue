@@ -1,17 +1,17 @@
 <script setup>
 import { formatNumber as format } from "@utils/formatNumber";
+import Card from "@components/Card.vue";
 
 defineProps({
 	title: String,
 	value: Number,
 	image: String,
+	icon: Object,
 });
 </script>
 
 <template>
-	<div
-		class="relative flex flex-col items-end justify-center gap-2 p-8 overflow-hidden rounded-md bg-white/[0.025] ring-1 ring-white/5"
-	>
+	<Card class="relative flex flex-col items-end justify-center gap-2 p-8 overflow-hidden">
 		<div class="absolute top-0 left-0 size-full">
 			<img
 				:src="`./images/profile/${image}.png`"
@@ -39,5 +39,5 @@ defineProps({
 				{{ format(value) }}
 			</div>
 		</div>
-	</div>
+	</Card>
 </template>

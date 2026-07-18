@@ -1,7 +1,7 @@
 /** @type {import('tailwindcss').Config} */
 export default {
   content: ["./index.html", "./src/**/*.{vue,js,ts,jsx,tsx}"],
-  blocklist: ["visible", "bg-neutral-300"],
+  blocklist: ["visible", "bg-neutral-300", "resize"],
   theme: {
     extend: {
       fontFamily: {

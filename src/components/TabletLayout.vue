@@ -42,7 +42,7 @@ const onAvatarError = (event) => {
 
 <template>
 	<div
-		class="absolute top-1/2 left-1/2 size-[80rem] h-[52rem] -translate-x-1/2 -translate-y-1/2"
+		class="absolute z-[50] top-1/2 left-1/2 w-[80rem] h-[52rem] -translate-x-1/2 -translate-y-1/2"
 	>
 		<div
 			:class="[
@@ -124,8 +124,8 @@ const onAvatarError = (event) => {
 					<div class="flex items-center gap-4 py-3 overflow-hidden">
 						<div class="relative size-12 min-w-12">
 							<img
-								:src="settings.player.Avatar"
-								class="object-cover object-center rounded-full size-full"
+								:src="settings.player.Avatar ?? './images/user.svg'"
+								class="object-cover object-center w-full h-full rounded-full"
 								@error="onAvatarError"
 							/>
 
@@ -160,7 +160,7 @@ const onAvatarError = (event) => {
 			</div>
 		</div>
 
-		<div class="before:absolute before:top-1/2 before:left-4 before:size-1.5 before:-ml-[0.1875rem] before:rounded-full before:bg-sensors before:shadow-sensors2 after:absolute after:top-1/2 after:left-3 after:-mt-10 after:size-2.5 after:rounded-full after:bg-white/5 after:shadow-sensors" />
+		<div class="before:absolute before: before:top-1/2 before:left-4 before:size-1.5 before:-ml-[0.1875rem] before:rounded-full before:bg-sensors before:shadow-sensors2 after:absolute after:top-1/2 after:left-3 after:-mt-10 after:size-2.5 after:rounded-full after:bg-white/5 after:shadow-sensors" />
 		<div class="before:absolute before:top-12 before:-left-0.5 before:w-0.5 before:h-8 before:bg-black/50 after:absolute after:-top-0.5 after:left-16 after:w-9 after:h-0.5 after:bg-black/50 after:shadow-btn" />
 	</div>
 </template>

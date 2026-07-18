@@ -1,4 +1,6 @@
-export default {
+import { theme } from "./theme";
+
+const useColors = {
   hexToRgb(hex) {
     hex = hex.replace("#", "");
     if (hex.length === 3)
@@ -92,3 +94,52 @@ export default {
     };
   },
 };
+
+export function applyColor(key, value, config, baseFrom, baseTo) {
+  const rgb = useColors.hexToRgb(value);
+  if (!rgb) return;
+
+  const hsl = useColors.rgbToHsl(rgb.r, rgb.g, rgb.b);
+  baseTo ||= useColors.rgbToHsl(31, 6, 3);
+  baseFrom ||= useColors.rgbToHsl(18, 4, 2);
+
+  if (config.rgb) {
+    document.documentElement.style.setProperty(
+      `--${key}`,
+      `${rgb.r} ${rgb.g} ${rgb.b}`,
+    );
+  }
+
+  if (config.fromTo) {
+    const from = useColors.hslToRgb(
+      hsl.h,
+      hsl.s === 0 ? hsl.s : baseFrom.s,
+      baseFrom.l,
+    );
+    const to = useColors.hslToRgb(
+      hsl.h,
+      hsl.s === 0 ? hsl.s : baseTo.s,
+      baseTo.l,
+    );
+    document.documentElement.style.setProperty(
+      "--from",
+      `${from.r} ${from.g} ${from.b}`,
+    );
+    document.documentElement.style.setProperty(
+      "--to",
+      `${to.r} ${to.g} ${to.b}`,
+    );
+  }
+
+  if (config.grayscaleCheck) theme.value.grayscale = hsl.s === 0;
+
+  if (config.hover) {
+    const hover = useColors.darkenColor(rgb.r, rgb.g, rgb.b, 20);
+    document.documentElement.style.setProperty(
+      `--${key}Hover`,
+      `${hover.r} ${hover.g} ${hover.b}`,
+    );
+  }
+}
+
+export default useColors;

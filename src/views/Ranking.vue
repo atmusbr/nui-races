@@ -111,7 +111,7 @@ onMounted(() => {
 			description="Confira abaixo os recordes das corridas. Veja a posição, o nome dos corredores, seus veículos e os tempos registrados."
 		/>
 
-		<div class="w-full p-1 rounded-lg bg-white/[0.025] ring-1 ring-white/5">
+		<div class="w-full p-1 !rounded-lg bg-white/[0.025] ring-1 ring-white/5">
 			<div class="relative grid grid-cols-2">
 				<div
 					:class="[

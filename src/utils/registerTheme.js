@@ -1,5 +1,5 @@
 import fetchNui from "./fetchNui";
-import useColors from "./useColors";
+import useColors, { applyColor } from "./useColors";
 import { theme as themeState } from "./theme";
 
 /**
@@ -11,7 +11,7 @@ import { theme as themeState } from "./theme";
  * @param {Record<string, { rgb?: boolean, fromTo?: boolean, hover?: boolean, grayscaleCheck?: boolean, variable?: string, default?: any }>} config
  */
 export default async function registerTheme(config) {
-  const { hexToRgb, rgbToHsl, hslToRgb, darkenColor } = useColors;
+  const { rgbToHsl } = useColors;
 
   let response = await fetchNui("Theme", {}, "vrp");
   if (!response) {
@@ -50,42 +50,13 @@ export default async function registerTheme(config) {
 
     if (value === undefined || value === null || value === "")
       value = conf.default;
+    if (key === "main") {
+      const customColor = localStorage.getItem("races-color");
+      if (customColor) value = customColor;
+    }
     if (conf.variable) themeState.value[conf.variable] = value;
     if (typeof value !== "string") continue;
 
-    const rgb = hexToRgb(value);
-    if (!rgb) continue;
-    const hsl = rgbToHsl(rgb.r, rgb.g, rgb.b);
-
-    if (conf.rgb)
-      document.documentElement.style.setProperty(
-        `--${key}`,
-        `${rgb.r} ${rgb.g} ${rgb.b}`,
-      );
-    if (conf.fromTo) {
-      const from = hslToRgb(
-        hsl.h,
-        hsl.s === 0 ? hsl.s : baseFrom.s,
-        baseFrom.l,
-      );
-      const to = hslToRgb(hsl.h, hsl.s === 0 ? hsl.s : baseTo.s, baseTo.l);
-      document.documentElement.style.setProperty(
-        "--from",
-        `${from.r} ${from.g} ${from.b}`,
-      );
-      document.documentElement.style.setProperty(
-        "--to",
-        `${to.r} ${to.g} ${to.b}`,
-      );
-    }
-    if (conf.grayscaleCheck && hsl.s === 0) themeState.value.grayscale = true;
-    if (conf.hover) {
-      const d = darkenColor(rgb.r, rgb.g, rgb.b, 20);
-      if (d)
-        document.documentElement.style.setProperty(
-          `--${key}Hover`,
-          `${d.r} ${d.g} ${d.b}`,
-        );
-    }
+    applyColor(key, value, conf, baseFrom, baseTo);
   }
 }
