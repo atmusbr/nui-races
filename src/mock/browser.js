@@ -54,7 +54,25 @@ if (import.meta.env.DEV && isBrowser()) {
   const PLAYER = { Name: "Felipe", Lastname: "Medeiros", Tag: "ATM", Passport: 12345, Points: 4200, Avatar: "" };
   const EXPERIENCE = { Xp: 4200, Levels: [0, 1000, 2500, 5000, 9000, 15000] };
   const MAX_RANKING = 10;
-  let CREW = false;
+  const makeCrewMember = (i, overrides = {}) => ({
+    Passport: i === 0 ? PLAYER.Passport : 2000 + i,
+    Name: i === 0 ? `${PLAYER.Name} ${PLAYER.Lastname}` : `Piloto ${i + 1}`,
+    Avatar: "",
+    Points: 8200 - i * 730,
+    Races: 64 - i * 5,
+    Victories: Math.max(0, 21 - i * 3),
+    Status: i % 3 === 2 ? "Offline" : "Online",
+    ...overrides,
+  });
+
+  const makeCrew = () => ({
+    Name: "Atmus Racing",
+    Tag: "ATM",
+    Leader: PLAYER.Passport,
+    Members: Array.from({ length: 7 }, (_, i) => makeCrewMember(i)),
+  });
+
+  let CREW = makeCrew();
   let PROFILE = { Victories: 17, TotalRaces: 48 };
 
   const makeRunners = (n) =>
@@ -116,7 +134,7 @@ if (import.meta.env.DEV && isBrowser()) {
       return true;
     },
     Crew: () => CREW,
-    CreateCrew: (body) => { CREW = { Name: body.Name, Tag: body.Tag, Leader: PLAYER.Passport, Members: [{ ...PLAYER, Status: "Online" }] }; return true; },
+    CreateCrew: (body) => { CREW = { Name: body.Name, Tag: body.Tag, Leader: PLAYER.Passport, Members: [makeCrewMember(0)] }; return true; },
     UpdateCrew: (body) => { if (!CREW) return false; CREW = { ...CREW, Name: body.Name || CREW.Name, Tag: body.Tag || CREW.Tag }; return true; },
     InviteCrewMember: (body) => { console.log("[mock] InviteCrewMember", body); return true; },
     RemoveCrewMember: (body) => { if (!CREW) return false; CREW.Members = CREW.Members.filter((member) => member.Passport !== body.Passport); if (body.Passport === PLAYER.Passport) CREW = false; return true; },
@@ -207,6 +225,8 @@ if (import.meta.env.DEV && isBrowser()) {
       }),
     results: () => send("Results", makeRunners(10)),
     crew: () => callbacks.Crew(),
+    resetCrew: () => { CREW = makeCrew(); return CREW; },
+    emptyCrew: () => { CREW = false; return CREW; },
     profile: () => callbacks.Profile(),
   };
 
@@ -225,6 +245,7 @@ if (import.meta.env.DEV && isBrowser()) {
         "  nui.startCountdown(3) / nui.stopCountdown()  // contagem regressiva",
         "  nui.results()                                // tela de resultados",
         "  nui.crew() / nui.profile()                   // inspeciona dados mock",
+        "  nui.resetCrew() / nui.emptyCrew()            // alterna estado da equipe",
         "  nui.send('MeuEvento', { ... })               // evento customizado",
       ].join("\n"),
       "font-weight:bold",

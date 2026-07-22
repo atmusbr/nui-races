@@ -5,6 +5,7 @@ import { useSettingsStore } from "@stores/settings";
 import { notify } from "@stores/notifications";
 
 import fetchNui from "@utils/fetchNui";
+import { formatNumber as format } from "@utils/formatNumber";
 import { theme } from "@utils/theme";
 
 import PageTitle from "@components/PageTitle.vue";
@@ -21,6 +22,9 @@ import Logout from "@icons/Logout.vue";
 import Search from "@icons/Search.vue";
 import Trash from "@icons/Trash.vue";
 import Crown from "@icons/Crown.vue";
+import ArrowDown from "@icons/ArrowDown.vue";
+import ArrowUp from "@icons/ArrowUp.vue";
+import Service from "@icons/Service.vue";
 
 const settings = useSettingsStore();
 
@@ -75,6 +79,27 @@ const filtered = computed(() => {
 			member.Name.toLowerCase().includes(query) ||
 			member.Passport.toString().includes(search.value)
 		);
+	});
+});
+const sortBy = ref("Points");
+const sortDirection = ref("desc");
+
+function toggleSort(field) {
+	if (sortBy.value === field) {
+		sortDirection.value = sortDirection.value === "desc" ? "asc" : "desc";
+	} else {
+		sortBy.value = field;
+		sortDirection.value = "desc";
+	}
+}
+
+const sorted = computed(() => {
+	return [...filtered.value].sort((a, b) => {
+		const difference =
+			sortDirection.value === "desc"
+				? b[sortBy.value] - a[sortBy.value]
+				: a[sortBy.value] - b[sortBy.value];
+		return difference || a.Passport - b.Passport;
 	});
 });
 
@@ -304,12 +329,25 @@ onMounted(load);
         <div class="flex items-center w-full text-white/50">
           <div class="py-2 px-3 text-center w-[6%] min-w-[6%]">#</div>
           <div class="py-2 px-3 text-left flex-1">Membro</div>
-          <div class="py-2 px-3 text-center w-[30%] min-w-[30%]">Atividade</div>
+          <div
+            v-for="column in [
+              { key: 'Points', label: 'Experiência' },
+              { key: 'Races', label: 'Total de corridas' },
+              { key: 'Victories', label: 'Total de vitorias' },
+            ]"
+            :key="column.key"
+            class="py-2 px-3 text-center w-[15%] min-w-[15%] flex items-center justify-center gap-1 cursor-pointer select-none transition-colors hover:text-white"
+            @click="toggleSort(column.key)"
+          >
+            {{ column.label }}
+            <ArrowUp v-if="sortBy === column.key && sortDirection === 'desc'" class="size-3.5" />
+            <ArrowDown v-else-if="sortBy === column.key" class="size-3.5" />
+          </div>
           <div class="py-2 px-3 text-center w-[10%] min-w-[10%]">Ações</div>
         </div>
         <Empty v-if="!filtered.length" text="Nenhum membro encontrado." />
         <div v-else class="flex-1 flex flex-col gap-1 overflow-hidden overflow-y-auto scrollbar-hide">
-          <div v-for="member in filtered.sort((a, b) => b.Points - a.Points || a.Passport - b.Passport)"
+          <div v-for="member in sorted"
             :key="`member-${member.Passport}`" class="flex items-center w-full odd:bg-white/5 odd:rounded">
             <div class="py-2 px-3 text-center w-[6%] min-w-[6%] flex items-center justify-center">
               <div class="size-6 min-w-6"><img
@@ -324,8 +362,18 @@ onMounted(load);
                   class="inline ml-0.5 mb-0.5 text-amber-500 size-4" />
               </span>
             </div>
-            <div class="py-2 px-3 text-center w-[30%] min-w-[30%] truncate text-white/75">{{ member.Status }}</div>
-            <div class="py-2 px-3 text-center w-[10%] min-w-[10%] flex items-center justify-center gap-1.5"><button
+            <div class="py-2 px-3 text-center w-[15%] min-w-[15%] truncate text-white/75">{{ format(member.Points) }}</div>
+            <div class="py-2 px-3 text-center w-[15%] min-w-[15%] truncate text-white/75">{{ format(member.Races) }}</div>
+            <div class="py-2 px-3 text-center w-[15%] min-w-[15%] truncate text-white/75">{{ format(member.Victories) }}</div>
+            <div class="py-2 px-3 text-center w-[10%] min-w-[10%] flex items-center justify-center gap-1.5"><div
+                v-tooltip="member.Status"
+                :class="[
+                  'size-7 min-w-7 rounded-md flex items-center justify-center transition-colors',
+                  theme.grayscale
+                    ? 'bg-white/20 text-white hover:bg-white hover:text-from'
+                    : 'bg-main/20 text-main hover:bg-main hover:text-mainText',
+                ]"
+              ><Service class="size-4" /></div><button
                 v-tooltip="'Remover'" :disabled="!isLeader"
                 class="size-7 min-w-7 rounded-md flex items-center justify-center transition-colors disabled:bg-white/10 disabled:text-white/30 disabled:hover:bg-white/15 disabled:cursor-not-allowed bg-red-500/20 text-red-500 hover:bg-red-500 hover:text-white"
                 @click="remove(true, member.Passport)">
