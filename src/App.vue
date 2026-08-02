@@ -38,7 +38,31 @@ useNuiEvent("Open", (data) => {
 	settings.player.Tag = data.Tag || "";
 	settings.player.Avatar = data.Avatar || "";
 	settings.player.Points = data.Points;
+	settings.player.Admin = data.Admin || false;
 
+	settings.display = true;
+});
+
+useNuiEvent("SyncRoute", (data) => {
+	const index = settings.routes.findIndex((item) => item.Id === data.Id);
+
+	if (!data.Route) {
+		if (index !== -1) settings.routes.splice(index, 1);
+		return;
+	}
+
+	if (index !== -1) {
+		settings.routes[index] = data.Route;
+	} else {
+		settings.routes.push(data.Route);
+	}
+});
+
+useNuiEvent("RouteCaptured", (data) => {
+	// Não navega: a rota (RouteEditorCreate/RouteEditorEdit) não muda durante a captura,
+	// só o tablet fica escondido — navegar aqui sairia da página de formulário e ainda
+	// dispararia o onBeforeRouteLeave que descarta o rascunho.
+	settings.routeCaptureResult = data;
 	settings.display = true;
 });
 

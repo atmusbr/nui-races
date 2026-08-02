@@ -14,6 +14,7 @@ import Bag from "@icons/Car.vue";
 import Logout from "@icons/Logout.vue";
 import Controller from "@icons/Controller.vue";
 import User from "@icons/User.vue";
+import Edit from "@icons/Edit.vue";
 
 const route = useRoute();
 const settings = useSettingsStore();
@@ -28,6 +29,9 @@ const overflowHidden = computed(() => {
 	return [
 		"Ranking",
 		"Market",
+		"RouteEditor",
+		"RouteEditorCreate",
+		"RouteEditorEdit",
 	].includes(routeName.value);
 });
 
@@ -154,6 +158,7 @@ const onAvatarError = (event) => {
 						<MenuLink :icon="Bag" title="Aluguel de veículos" name="Market" />
 						<MenuLink :icon="Controller" title="Grupo de corrida" name="Crew" />
 						<MenuLink :icon="User" title="Meu perfil" name="Profile" />
+						<MenuLink v-if="settings.player.Admin" :icon="Edit" title="Editor de rotas" name="RouteEditor" />
 						<MenuLink as="button" :icon="Logout" title="Sair" :onClick="settings.close" />
 					</div>
 				</div>

@@ -32,6 +32,7 @@ if (import.meta.env.DEV && isBrowser()) {
   const MODELS = Object.keys(VEHICLES);
 
   const makeRoute = (i) => ({
+    Id: i + 1,
     Name: `Circuito ${i + 1}`,
     Image: ROUTE_IMAGES[i % ROUTE_IMAGES.length],
     Coords: Array.from({ length: 8 + i }, (_, k) => k),
@@ -42,6 +43,34 @@ if (import.meta.env.DEV && isBrowser()) {
   });
 
   const ROUTES = Array.from({ length: 12 }, (_, i) => makeRoute(i));
+
+  const makeAdminRoute = (i) => ({
+    id: i + 1,
+    Name: `Circuito ${i + 1}`,
+    Time: 180 + i * 15,
+    Payment: 2500 + i * 400,
+    Difficulty: (i % 5) + 1,
+    Image: ROUTE_IMAGES[i % ROUTE_IMAGES.length],
+    Laps: i % 3 === 0 ? 3 : null,
+    Active: i !== 5,
+  });
+
+  let ADMIN_ROUTES = Array.from({ length: 12 }, (_, i) => makeAdminRoute(i));
+
+  const makeRouteGeometry = (i) => ({
+    Coords: Array.from({ length: 8 + i }, (_, k) => ({
+      Left: { x: k, y: k, z: 30 },
+      Center: { x: k, y: k + 1, z: 30 },
+      Right: { x: k, y: k + 2, z: 30 },
+      Distance: 6,
+    })),
+    Positions: Array.from({ length: 4 }, (_, k) => ({ x: k, y: 0, z: 30, w: 0 })),
+    Init: { x: 0, y: 0, z: 30 },
+  });
+
+  const ADMIN_GEOMETRY = Object.fromEntries(
+    ADMIN_ROUTES.map((route, i) => [route.id, makeRouteGeometry(i)])
+  );
   const MODES = {
     training: { Name: "Treino", Description: "Treine livremente e melhore seus tempos.", Image: "training.jpg", Icon: "training.png", AgainstTime: true },
     ranked: { Name: "Ranqueada", Description: "Compita por experiência e posição no ranking.", Image: "ranked.jpg", Icon: "ranked.png", AgainstTime: false },
@@ -52,7 +81,7 @@ if (import.meta.env.DEV && isBrowser()) {
     { Name: "Competidor", Xp: 2500 }, { Name: "Profissional", Xp: 5000 },
     { Name: "Elite", Xp: 9000 },
   ];
-  const PLAYER = { Name: "Felipe", Lastname: "Medeiros", Tag: "ATM", Passport: 12345, Points: 4200, Avatar: "" };
+  const PLAYER = { Name: "Felipe", Lastname: "Medeiros", Tag: "ATM", Passport: 12345, Points: 4200, Avatar: "", Admin: true };
   const EXPERIENCE = { Xp: 4200, Levels: [0, 1000, 2500, 5000, 9000, 15000] };
   const MAX_RANKING = 10;
   const makeCrewMember = (i, overrides = {}) => ({
@@ -177,6 +206,66 @@ if (import.meta.env.DEV && isBrowser()) {
     Run: (body) => {
       console.log("[mock] Run", body);
       return {};
+    },
+    AdminRoutes: () => ADMIN_ROUTES,
+    RouteDetail: (body) => {
+      const route = ADMIN_ROUTES.find((item) => item.id === body.Id);
+      const geometry = ADMIN_GEOMETRY[body.Id];
+      if (!route || !geometry) return false;
+
+      return { ...route, ...geometry };
+    },
+    StartRouteCapture: (body) => {
+      // Captura espacial (dirigir + marcar ponto) não existe fora do jogo — só loga e,
+      // depois de um instante, simula a NUI reabrindo com uma captura fake (só o tipo
+      // pedido em CaptureMode muda, o resto do Draft volta como veio) pra poder testar o
+      // formulário no navegador.
+      console.log("[mock] StartRouteCapture", body);
+
+      setTimeout(() => {
+        const draft = body?.Draft || {};
+        const result = {
+          Id: draft.Id || null,
+          Coords: draft.Coords || [],
+          Positions: draft.Positions || [],
+          Init: draft.Init || null,
+        };
+
+        if (body?.CaptureMode === "Checkpoint") {
+          result.Coords = Array.from({ length: result.Coords.length + 4 }, (_, i) => ({
+            Left: { x: i, y: i, z: 30 },
+            Center: { x: i, y: i + 1, z: 30 },
+            Right: { x: i, y: i + 2, z: 30 },
+            Distance: 6,
+          }));
+        } else if (body?.CaptureMode === "Grid") {
+          result.Positions = Array.from({ length: result.Positions.length + 2 }, (_, i) => ({ x: i, y: 0, z: 30, w: 0 }));
+        } else if (body?.CaptureMode === "Init") {
+          result.Init = { x: 0, y: 0, z: 30 };
+        }
+
+        window.postMessage({ Action: "RouteCaptured", Payload: result }, "*");
+      }, 300);
+
+      return "Ok";
+    },
+    SaveRoute: (body) => {
+      console.log("[mock] SaveRoute", body);
+
+      if (body.Id) {
+        const route = ADMIN_ROUTES.find((item) => item.id === body.Id);
+        if (route) Object.assign(route, body.Payload);
+        return { Ok: true, Id: body.Id };
+      }
+
+      const id = ADMIN_ROUTES.length + 1;
+      ADMIN_ROUTES = [...ADMIN_ROUTES, { id, Active: true, ...body.Payload }];
+      return { Ok: true, Id: id };
+    },
+    ToggleRouteActive: (body) => {
+      const route = ADMIN_ROUTES.find((item) => item.id === body.Id);
+      if (route) route.Active = body.Active;
+      return { Ok: true };
     },
     Close: (body) => {
       console.log("[mock] Close", body);

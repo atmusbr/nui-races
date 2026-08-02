@@ -8,12 +8,14 @@ import fetchNui from "@utils/fetchNui";
  */
 export const useSettingsStore = defineStore("settings", () => {
   const display = ref(false);
-  const player = ref({ Name: "", Lastname: "", Tag: "", Avatar: "", Passport: 0, Points: 0 });
+  const player = ref({ Name: "", Lastname: "", Tag: "", Avatar: "", Passport: 0, Points: 0, Admin: false });
   const experience = ref({ Xp: 0, Levels: [] });
   const maxRanking = ref(0);
   const modes = ref({});
   const routes = ref([]);
   const ranks = ref([]);
+  const routeCaptureResult = ref(null);
+  const routeDraft = ref(null);
   const racing = ref({
     position: 0,
     runners: [],
@@ -46,6 +48,8 @@ export const useSettingsStore = defineStore("settings", () => {
     modes,
     routes,
     ranks,
+    routeCaptureResult,
+    routeDraft,
     racing,
     results,
     countdown,

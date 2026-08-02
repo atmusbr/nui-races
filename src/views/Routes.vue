@@ -62,10 +62,10 @@ watch(
 const loadedImages = reactive({});
 const failedImages = reactive({});
 
-function run(index) {
+function run(id) {
 	fetchNui("Run", {
 		Mode: modeId,
-		Route: index + 1,
+		Route: id,
 	});
 	settings.display = false;
 }
@@ -144,7 +144,7 @@ onMounted(() => {
 										'py-1 pl-2 pr-4 text-sm transition-colors rounded-l-md bg-white/10 text-white/50',
 										theme.grayscale ? 'hover:bg-white hover:text-from' : 'hover:bg-main hover:text-mainText',
 									]"
-									@click="run(item.index)"
+									@click="run(item.data.Id)"
 								>Selecionar</button>
 							</div>
 						</div>
@@ -159,7 +159,7 @@ onMounted(() => {
 
 						<router-link
 							v-tooltip="'Visualizar Recordes'"
-							:to="{ name: 'Records', params: { mode: modeId, id: item.index } }"
+							:to="{ name: 'Records', params: { mode: modeId, id: item.data.Id } }"
 							:class="[
 								'absolute top-2 right-2 flex items-center justify-center transition-colors rounded-md size-6 min-w-6 text-white/75',
 								theme.grayscale ? 'hover:bg-white hover:text-from' : 'hover:bg-main hover:text-mainText',

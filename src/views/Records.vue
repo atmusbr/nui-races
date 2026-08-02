@@ -21,7 +21,7 @@ import TrophyThird from "@icons/TrophyThird.vue";
 const route = useRoute();
 const settings = useSettingsStore();
 
-const index = parseInt(
+const routeId = parseInt(
 	(Array.isArray(route.params.id)
 		? route.params.id[0]
 		: route.params.id) || "0"
@@ -37,7 +37,7 @@ const current = ref(null);
 const runners = ref([]);
 
 const circuit = computed(() => {
-	return settings.routes[index];
+	return settings.routes.find((item) => item.Id === routeId);
 });
 
 const medal = (index) => {
@@ -67,7 +67,7 @@ const avatarError = (event) => {
 onMounted(() => {
 	fetchNui("Ranking", {
 		Mode: mode,
-		Route: index + 1,
+		Route: routeId,
 	})
 		.then((data) => {
 			if (!data) return;
