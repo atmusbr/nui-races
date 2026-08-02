@@ -14,7 +14,10 @@ import PageTitle from "@components/PageTitle.vue";
 import Car from "@icons/Home.vue";
 import Clock from "@icons/Clock.vue";
 import Ranking from "@icons/Ranking.vue";
+import Repeat from "@icons/Repeat.vue";
 import Star from "@icons/Star.vue";
+import Users from "@icons/Users.vue";
+import Waypoints from "@icons/Waypoints.vue";
 
 const VEHICLE_TYPE_LABELS = { Car: "Carro", Bike: "Moto", Boat: "Barco" };
 
@@ -131,10 +134,23 @@ onMounted(() => {
 						<div class="relative flex items-end justify-between h-full gap-2 pb-4 pl-4">
 							<div>
 								<h1 class="relative text-lg font-bold">{{ item.data.Name }}</h1>
-								<p class="text-xs text-white/50">{{ item.data.Coords.length }} checkpoints</p>
-								<p class="text-xs text-white/50">{{ item.data.Positions.length }} corredores</p>
-								<p class="text-xs text-white/50" :class="{ invisible: !item.data.Laps }">{{ item.data.Laps }} voltas</p>
-								<p class="text-xs text-white/50" :class="{ invisible: !item.data.VehicleTypes?.length }">{{ item.data.VehicleTypes?.length ? item.data.VehicleTypes.map((type) => VEHICLE_TYPE_LABELS[type]).join(", ") : " " }}</p>
+								<div class="flex items-center gap-2 text-xs text-white/50">
+									<div v-tooltip="'Checkpoints'" class="flex items-center gap-1">
+										<Waypoints class="size-3" />
+										<span>{{ item.data.Coords.length }}</span>
+									</div>
+									<div v-tooltip="'Corredores'" class="flex items-center gap-1">
+										<Users class="size-3" />
+										<span>{{ item.data.Positions.length }}</span>
+									</div>
+									<div v-if="item.data.Laps" v-tooltip="'Voltas'" class="flex items-center gap-1">
+										<Repeat class="size-3" />
+										<span>{{ item.data.Laps }}</span>
+									</div>
+								</div>
+								<div class="flex items-center gap-1 mt-1.5" :class="{ invisible: !item.data.VehicleTypes?.length }">
+									<span v-for="type in (item.data.VehicleTypes?.length ? item.data.VehicleTypes : ['_'])" :key="type" class="px-1.5 py-0.5 text-[0.65rem] font-medium rounded bg-white/10 text-white/75">{{ VEHICLE_TYPE_LABELS[type] || "-" }}</span>
+								</div>
 							</div>
 
 							<div class="flex flex-col items-end gap-1">
