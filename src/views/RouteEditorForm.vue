@@ -10,12 +10,19 @@ import fetchNui from "@utils/fetchNui";
 import PageTitle from "@components/PageTitle.vue";
 import Loading from "@components/Loading.vue";
 import Input from "@components/Input.vue";
+import MultiSelect from "@components/MultiSelect.vue";
 import Button from "@components/Button.vue";
 
 import Edit from "@icons/Edit.vue";
 import Flag from "@icons/Flag.vue";
 import Car from "@icons/Car.vue";
 import Position from "@icons/Position.vue";
+
+const VEHICLE_TYPE_OPTIONS = [
+	{ Value: "Car", Label: "Carro" },
+	{ Value: "Bike", Label: "Moto" },
+	{ Value: "Boat", Label: "Barco" },
+];
 
 const route = useRoute();
 const router = useRouter();
@@ -38,6 +45,7 @@ function emptyDraft() {
 		Difficulty: "1",
 		Laps: "",
 		Image: "",
+		VehicleTypes: [],
 		Coords: [],
 		Positions: [],
 		Init: null,
@@ -73,6 +81,7 @@ if (id.value) {
 					Difficulty: String(detail.Difficulty),
 					Laps: detail.Laps ? String(detail.Laps) : "",
 					Image: detail.Image || "",
+					VehicleTypes: detail.VehicleTypes || [],
 					Coords: detail.Coords || [],
 					Positions: detail.Positions || [],
 					Init: detail.Init || null,
@@ -132,6 +141,7 @@ function save() {
 		Difficulty: parseInt(draft.Difficulty, 10) || 1,
 		Laps: draft.Laps ? parseInt(draft.Laps, 10) : null,
 		Image: draft.Image.trim(),
+		VehicleTypes: draft.VehicleTypes,
 		Init: draft.Init,
 		Positions: draft.Positions,
 		Coords: draft.Coords,
@@ -188,7 +198,7 @@ function save() {
 						:max="50"
 					/>
 
-					<div class="grid grid-cols-2 gap-4">
+					<div class="grid grid-cols-3 gap-4">
 						<Input
 							v-model="settings.routeDraft.Time"
 							label="Tempo (segundos)"
@@ -206,9 +216,7 @@ function save() {
 							:disabled="saving"
 							:max="7"
 						/>
-					</div>
 
-					<div class="grid grid-cols-2 gap-4">
 						<Input
 							v-model="settings.routeDraft.Difficulty"
 							label="Dificuldade (1-5)"
@@ -217,7 +225,9 @@ function save() {
 							:disabled="saving"
 							:max="1"
 						/>
+					</div>
 
+					<div class="grid grid-cols-2 gap-4">
 						<Input
 							v-model="settings.routeDraft.Laps"
 							label="Voltas (vazio = ponto-a-ponto)"
@@ -226,16 +236,25 @@ function save() {
 							:disabled="saving"
 							:max="2"
 						/>
-					</div>
 
-					<Input
-						v-model="settings.routeDraft.Image"
-						label="Imagem (arquivo em web/images/routes/)"
-						placeholder="minharota.webp"
-						:disabled="saving"
-						:max="100"
-					/>
+						<Input
+							v-model="settings.routeDraft.Image"
+							label="Imagem (arquivo em web/images/routes/)"
+							placeholder="minharota.webp"
+							:disabled="saving"
+							:max="100"
+						/>
+					</div>
 				</div>
+
+				<MultiSelect
+					v-model="settings.routeDraft.VehicleTypes"
+					label="Tipos de veículo permitidos"
+					placeholder="Nenhum tipo selecionado"
+					search-placeholder="Pesquisar..."
+					:options="VEHICLE_TYPE_OPTIONS"
+					:disabled="saving"
+				/>
 
 				<div class="grid grid-cols-3 gap-4">
 					<button

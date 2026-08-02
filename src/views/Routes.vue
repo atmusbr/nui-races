@@ -16,6 +16,8 @@ import Clock from "@icons/Clock.vue";
 import Ranking from "@icons/Ranking.vue";
 import Star from "@icons/Star.vue";
 
+const VEHICLE_TYPE_LABELS = { Car: "Carro", Bike: "Moto", Boat: "Barco" };
+
 const route = useRoute();
 const router = useRouter();
 const settings = useSettingsStore();
@@ -131,7 +133,8 @@ onMounted(() => {
 								<h1 class="relative text-lg font-bold">{{ item.data.Name }}</h1>
 								<p class="text-xs text-white/50">{{ item.data.Coords.length }} checkpoints</p>
 								<p class="text-xs text-white/50">{{ item.data.Positions.length }} corredores</p>
-								<p v-if="item.data.Laps" class="text-xs text-white/50">{{ item.data.Laps }} voltas</p>
+								<p class="text-xs text-white/50" :class="{ invisible: !item.data.Laps }">{{ item.data.Laps }} voltas</p>
+								<p class="text-xs text-white/50" :class="{ invisible: !item.data.VehicleTypes?.length }">{{ item.data.VehicleTypes?.length ? item.data.VehicleTypes.map((type) => VEHICLE_TYPE_LABELS[type]).join(", ") : " " }}</p>
 							</div>
 
 							<div class="flex flex-col items-end gap-1">

@@ -31,6 +31,8 @@ if (import.meta.env.DEV && isBrowser()) {
   };
   const MODELS = Object.keys(VEHICLES);
 
+  const VEHICLE_TYPE_SAMPLES = [[], [], ["Car"], ["Bike"], ["Boat"], ["Car", "Bike"]];
+
   const makeRoute = (i) => ({
     Id: i + 1,
     Name: `Circuito ${i + 1}`,
@@ -40,6 +42,7 @@ if (import.meta.env.DEV && isBrowser()) {
     Difficulty: Array.from({ length: (i % 5) + 1 }, (_, k) => k),
     Time: 105000 + i * 8500,
     Laps: i % 3 === 0 ? 3 : undefined,
+    VehicleTypes: VEHICLE_TYPE_SAMPLES[i % VEHICLE_TYPE_SAMPLES.length],
   });
 
   const ROUTES = Array.from({ length: 12 }, (_, i) => makeRoute(i));
@@ -52,6 +55,7 @@ if (import.meta.env.DEV && isBrowser()) {
     Difficulty: (i % 5) + 1,
     Image: ROUTE_IMAGES[i % ROUTE_IMAGES.length],
     Laps: i % 3 === 0 ? 3 : null,
+    VehicleTypes: VEHICLE_TYPE_SAMPLES[i % VEHICLE_TYPE_SAMPLES.length],
     Active: i !== 5,
   });
 
