@@ -5,6 +5,7 @@ import Records from "@views/Records.vue";
 import Racing from "@views/Racing.vue";
 import Results from "@views/Results.vue";
 import Ranking from "@views/Ranking.vue";
+import SeasonHistory from "@views/SeasonHistory.vue";
 import Market from "@views/Market.vue";
 import Routes from "@views/Routes.vue";
 import Crew from "@views/Crew.vue";
@@ -17,6 +18,7 @@ const routes = [
   { path: "/Racing", name: "Racing", component: Racing },
   { path: "/Results", name: "Results", component: Results },
   { path: "/Ranking", name: "Ranking", component: Ranking },
+  { path: "/SeasonHistory", name: "SeasonHistory", component: SeasonHistory, meta: { route: "Ranking" } },
   { path: "/Market", name: "Market", component: Market },
   { path: "/Crew", name: "Crew", component: Crew },
   { path: "/Profile", name: "Profile", component: Profile },

@@ -119,7 +119,6 @@ onMounted(() => {
 							<img
 								v-show="loadedImages[item.index] && !failedImages[item.index]"
 								:src="`images/routes/${item.data.Image}`"
-								loading="lazy"
 								decoding="async"
 								class="object-cover object-center w-full h-full"
 								@load="loadedImages[item.index] = true"
@@ -132,6 +131,7 @@ onMounted(() => {
 								<h1 class="relative text-lg font-bold">{{ item.data.Name }}</h1>
 								<p class="text-xs text-white/50">{{ item.data.Coords.length }} checkpoints</p>
 								<p class="text-xs text-white/50">{{ item.data.Positions.length }} corredores</p>
+								<p v-if="item.data.Laps" class="text-xs text-white/50">{{ item.data.Laps }} voltas</p>
 							</div>
 
 							<div class="flex flex-col items-end gap-1">
@@ -159,7 +159,7 @@ onMounted(() => {
 
 						<router-link
 							v-tooltip="'Visualizar Recordes'"
-							:to="{ name: 'Records', params: { id: item.index } }"
+							:to="{ name: 'Records', params: { mode: modeId, id: item.index } }"
 							:class="[
 								'absolute top-2 right-2 flex items-center justify-center transition-colors rounded-md size-6 min-w-6 text-white/75',
 								theme.grayscale ? 'hover:bg-white hover:text-from' : 'hover:bg-main hover:text-mainText',

@@ -35,6 +35,14 @@ const input = ref(null);
 const dialog = ref(false);
 const saving = ref(false);
 
+const ghost = ref(localStorage.getItem("races-ghost") !== "off");
+
+function toggleGhost() {
+	ghost.value = !ghost.value;
+	localStorage.setItem("races-ghost", ghost.value ? "on" : "off");
+	fetchNui("Ghost", { Enabled: ghost.value });
+}
+
 const color = ref(localStorage.getItem("races-color") || "#5865f2");
 const colorRgb = computed(() => {
 	const rgb = useColors.hexToRgb(color.value);
@@ -193,6 +201,30 @@ onMounted(() => {
 					>
 						<Edit class="size-4" />
 					</button>
+				</Card>
+
+				<Card class="flex flex-col gap-2 p-4">
+					<p class="text-xs text-white/50">
+						Fantasma no treino
+					</p>
+
+					<div class="flex items-center justify-center flex-1">
+						<button
+							v-tooltip="ghost ? 'Desativar' : 'Ativar'"
+							:class="[
+								'relative h-7 w-14 rounded-full ring-1 ring-white/20 transition-colors',
+								ghost ? 'bg-main' : 'bg-white/10',
+							]"
+							@click="toggleGhost"
+						>
+							<span
+								:class="[
+									'absolute top-1 size-5 rounded-full bg-white transition-all',
+									ghost ? 'left-8' : 'left-1',
+								]"
+							/>
+						</button>
+					</div>
 				</Card>
 
 				<Card class="flex flex-col gap-2 p-4">

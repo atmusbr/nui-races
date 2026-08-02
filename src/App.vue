@@ -130,6 +130,10 @@ onMounted(() => {
 		},
 	});
 
+	fetchNui("Ghost", {
+		Enabled: localStorage.getItem("races-ghost") !== "off",
+	});
+
 	fetchNui("Config")
 		.then((config) => {
 			if (!config) return;

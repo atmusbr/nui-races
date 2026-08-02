@@ -38,6 +38,7 @@ if (import.meta.env.DEV && isBrowser()) {
     Positions: Array.from({ length: 6 + i }, (_, k) => k),
     Difficulty: Array.from({ length: (i % 5) + 1 }, (_, k) => k),
     Time: 105000 + i * 8500,
+    Laps: i % 3 === 0 ? 3 : undefined,
   });
 
   const ROUTES = Array.from({ length: 12 }, (_, i) => makeRoute(i));
@@ -82,6 +83,7 @@ if (import.meta.env.DEV && isBrowser()) {
       Tag: i % 3 === 0 ? "ATM" : "",
       Avatar: "",
       Points: 9200 - i * 430,
+      SeasonPoints: 4200 - i * 210,
       Vehicle: MODELS[i % MODELS.length],
       Time: 120 + i * 7,
       BestTime: i === 4 ? 0 : 120 + i * 7,
@@ -109,6 +111,7 @@ if (import.meta.env.DEV && isBrowser()) {
   const callbacks = {
     Theme: () => getTheme(),
     Avatar: () => FAVICON_URL,
+    Ghost: () => "Ok",
     Config: () => ({ Modes: MODES, Routes: ROUTES, Ranks: RANKS, MaxRanking: MAX_RANKING, Crew: { MinLengthName: 3, MaxLengthName: 15 }, Profile: { MinLengthName: 3, MaxLengthName: 15 } }),
     // Records.vue -> { Current, Runners }
     Ranking: () => ({
@@ -117,8 +120,39 @@ if (import.meta.env.DEV && isBrowser()) {
     }),
     RankingGlobal: () => ({
       Runners: makeRunners(60),
-      Crews: [{ Tag: "ATM", Name: "Atmus Racing", Members: 3, Points: 12800 }, { Tag: "VEL", Name: "Velocity", Members: 5, Points: 10400 }],
+      Crews: [{ Tag: "ATM", Name: "Atmus Racing", Members: 3, SeasonPoints: 5400 }, { Tag: "VEL", Name: "Velocity", Members: 5, SeasonPoints: 4100 }],
     }),
+    Season: () => ({
+      Number: 3,
+      EndsAt: Math.floor(Date.now() / 1000) + 12 * 86400,
+    }),
+    SeasonHistory: (body) => {
+      const seasons = [2, 1];
+      const season = body?.Season ?? seasons[0];
+      if (!seasons.includes(season)) {
+        return { Season: null, AvailableSeasons: seasons, Runners: [], Crews: [] };
+      }
+
+      return {
+        Season: season,
+        AvailableSeasons: seasons,
+        Runners: Array.from({ length: 24 }, (_, i) => ({
+          Position: i + 1,
+          Name: i === 0 ? `${PLAYER.Name} ${PLAYER.Lastname}` : `Corredor ${i + 1}`,
+          Avatar: "",
+          Tag: i % 3 === 0 ? "ATM" : "",
+          Points: 9000 - season * 300 - i * 240,
+          LifetimePoints: 8200 - i * 340,
+          Reward: i < 10 ? 100000 - i * 8500 : 0,
+          RewardItem: i < 3 ? `seasontrophy${i + 1}` : null,
+        })),
+        Crews: [
+          { Position: 1, Tag: "ATM", Name: "Atmus Racing", Members: 7, Points: 24800 - season * 400 },
+          { Position: 2, Tag: "VEL", Name: "Velocity", Members: 5, Points: 19100 - season * 300 },
+          { Position: 3, Tag: "NOS", Name: "Nitro Squad", Members: 4, Points: 15400 - season * 200 },
+        ],
+      };
+    },
     // Market.vue -> { Platinums, Vehicles }
     Market: () => ({
       Platinums: 8500,
