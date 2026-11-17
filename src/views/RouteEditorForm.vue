@@ -151,19 +151,7 @@ function save() {
 
 	fetchNui("SaveRoute", { Id: draft.Id, Payload })
 		.then((result) => {
-			if (!result?.Ok) {
-				return notify({
-					type: "vermelho",
-					title: "Erro",
-					text: result?.Error || "Não foi possível salvar a rota.",
-				});
-			}
-
-			notify({
-				type: "verde",
-				title: "Sucesso",
-				text: draft.Id ? "Rota atualizada." : "Rota criada.",
-			});
+			if (result !== true) return;
 
 			router.push({ name: "RouteEditor" });
 		})

@@ -1,7 +1,6 @@
 <script setup>
 import { onMounted, ref } from "vue";
 
-import { notify } from "@stores/notifications";
 
 import fetchNui from "@utils/fetchNui";
 import { formatNumber as format } from "@utils/formatNumber";
@@ -44,13 +43,7 @@ function toggleActive(item) {
 	const nextActive = !item.Active;
 
 	fetchNui("ToggleRouteActive", { Id: item.id, Active: nextActive }).then((result) => {
-		if (!result?.Ok) {
-			return notify({
-				type: "vermelho",
-				title: "Erro",
-				text: result?.Error || "Não foi possível alterar essa rota.",
-			});
-		}
+		if (result !== true) return;
 
 		item.Active = nextActive ? 1 : 0;
 	});

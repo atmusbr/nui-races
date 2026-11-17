@@ -256,20 +256,38 @@ if (import.meta.env.DEV && isBrowser()) {
     SaveRoute: (body) => {
       console.log("[mock] SaveRoute", body);
 
-      if (body.Id) {
-        const route = ADMIN_ROUTES.find((item) => item.id === body.Id);
-        if (route) Object.assign(route, body.Payload);
-        return { Ok: true, Id: body.Id };
+      const route = ADMIN_ROUTES.find((item) => item.id === body.Id && item.Active);
+      if (body.Id && !route) {
+        send("Notify", { Title: "Atenção", Message: "Rota não encontrada.", Type: "amarelo" });
+        return false;
       }
 
-      const id = ADMIN_ROUTES.length + 1;
-      ADMIN_ROUTES = [...ADMIN_ROUTES, { id, Active: true, ...body.Payload }];
-      return { Ok: true, Id: id };
+      const name = body.Payload?.Name?.trim() ?? "";
+      if (name.length < 3 || name.length > 50) {
+        send("Notify", { Title: "Atenção", Message: "O nome precisa ter entre 3 e 50 caracteres.", Type: "amarelo" });
+        return false;
+      }
+
+      if (route) {
+        Object.assign(route, body.Payload);
+        send("Notify", { Title: "Sucesso", Message: "Rota atualizada.", Type: "verde" });
+      } else {
+        const id = ADMIN_ROUTES.length + 1;
+        ADMIN_ROUTES = [...ADMIN_ROUTES, { id, Active: true, ...body.Payload }];
+        send("Notify", { Title: "Sucesso", Message: "Rota criada.", Type: "verde" });
+      }
+
+      return true;
     },
     ToggleRouteActive: (body) => {
       const route = ADMIN_ROUTES.find((item) => item.id === body.Id);
-      if (route) route.Active = body.Active;
-      return { Ok: true };
+      if (!route || (!body.Active && !route.Active)) {
+        send("Notify", { Title: "Atenção", Message: "Rota não encontrada.", Type: "amarelo" });
+        return false;
+      }
+
+      route.Active = body.Active;
+      return true;
     },
     Close: (body) => {
       console.log("[mock] Close", body);
