@@ -256,7 +256,7 @@ if (import.meta.env.DEV && isBrowser()) {
     SaveRoute: (body) => {
       console.log("[mock] SaveRoute", body);
 
-      const route = ADMIN_ROUTES.find((item) => item.id === body.Id && item.Active);
+      const route = ADMIN_ROUTES.find((item) => item.id === body.Id);
       if (body.Id && !route) {
         send("Notify", { Title: "Atenção", Message: "Rota não encontrada.", Type: "amarelo" });
         return false;
